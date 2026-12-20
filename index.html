@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V06.01 -------- -->
+<!-- -------- index.html V07.00 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -807,7 +807,37 @@ body.pc .tela { padding:0 0 64px }
 
 /* telas do celular reaproveitadas no computador, mais largas */
 body.pc #t-pend.on, body.pc #t-recentes.on, body.pc #t-ajustes.on { max-width:none; margin:0; padding:8px 28px 64px }
-body.pc #pLista { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:0 4px }
+body.pc #dsBox, body.pc #pLista { max-width:1180px }
+body.pc #pLista { display:flex; flex-direction:column; gap:8px; margin-top:22px }
+body.pc #pLista .pend { margin:0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 16px; padding:10px 12px }
+body.pc #pLista .pend-img { width:52px; height:52px }
+body.pc #pLista .pend-acoes { margin-top:0 }
+body.pc #pLista .pend-acoes .btn2 { flex:none; width:auto; padding:0 16px }
+body.pc #pLista .pend-form { grid-column:1/-1 }
+body.pc #pLista .card { margin:0 }
+/* computador: compras do C6 para descrever, uma por linha */
+.pp-cab { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin:6px 0 10px }
+.pp-cab h2 { font-size:16px; font-weight:800; margin:0 }
+.pp-l { display:flex; flex-direction:column; gap:6px }
+.pp-i { display:grid; grid-template-columns:minmax(150px,1.1fr) 100px minmax(200px,1.6fr) auto auto auto; align-items:center; gap:12px;
+        padding:8px 10px 8px 14px; border:1px solid var(--vidro-bd); background:var(--vidro); border-radius:14px }
+.pp-i:focus-within { border-color:var(--acc) }
+.pp-e { min-width:0 } .pp-e b { display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.pp-e small { font-size:12px; color:var(--mut) }
+.pp-v { font-family:var(--f-num); font-weight:600; font-size:15px; text-align:right }
+.pp-in { height:36px; border-radius:10px; background:var(--bg); padding:0 12px; font-size:14px; min-width:0 }
+.pp-ac { display:flex; align-items:center; gap:6px }
+.pp-ac .btn-txt { min-height:36px }
+.pp-vazio { display:flex; align-items:center; gap:8px; color:var(--mut); font-size:13px; padding:4px 2px }
+@media (max-width:1100px) { .pp-i { grid-template-columns:minmax(150px,1fr) 100px minmax(180px,1.4fr); } .pp-i .csel { justify-self:start } .pp-ac { grid-column:3; justify-self:end } }
+/* conciliações guardadas */
+.c6-abertas { flex:1 1 100% } .c6-abertas:empty { display:none }
+.c6-ab { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px }
+.c6-ab-i { display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; padding:12px 14px; border-radius:14px;
+           border:1px solid var(--vidro-bd); background:var(--vidro); color:var(--txt); font:inherit; cursor:pointer }
+.c6-ab-i:hover { border-color:var(--acc) } .c6-ab-i:disabled { opacity:.7; cursor:wait }
+.c6-ab-t { font-weight:800; font-size:14px } .c6-ab-s { font-size:12px; color:var(--mut) }
+.c6-ab-f { font-size:12.5px; margin-top:4px; display:inline-flex; align-items:center; gap:6px } .c6-ab-f.a { color:var(--warn) } .c6-ab-f.v { color:var(--ok) }
 body.pc #pl-orc.on { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start }
 body.pc .toast { bottom:28px; margin-left:calc(var(--side) / 2) }
 body.pc .folha { align-items:center; justify-content:center; padding-left:var(--side) }
@@ -1394,6 +1424,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
       <ol class="passos" id="c6Passos" aria-label="Passos"><li class="feito"><b>1</b>Copie no C6</li><li class="on"><b>2</b>Cole aqui</li><li><b>3</b>Resolva</li></ol>
     </header>
     <div class="c6-colar" id="c6Colar">
+      <div id="c6Abertas" class="c6-abertas"></div>
       <section class="cx c6-cola">
         <label for="c6Texto" class="c6-cola-t">Cole aqui o que copiou do C6</label>
         <div class="c6-zona">
@@ -1410,7 +1441,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
           <div><b>Tela da fatura (melhor)</b><p>No C6: Cartão → <b style="color:var(--txt)">fatura</b> (aberta ou fechada) → Ctrl+A, Ctrl+C. Concilia a fatura inteira, parcelas antigas incluídas, e mostra de onde vem a diferença para o previsto no app.</p></div></div>
         <div class="cx c6-dica"><span class="c6-dica-ic"><i data-ic="recibo" data-s="22"></i></span>
           <div><b>Linha do tempo</b><p>No C6: Cartão → <b style="color:var(--txt)">linha do tempo</b> → Ctrl+A, Ctrl+C. Concilia as compras do período copiado.</p></div></div>
-        <div class="c6-dica-n">O que casa sozinho já fica conciliado (gravado na planilha) e não volta a aparecer. Compras novas lançadas daqui já nascem conciliadas.</div>
+        <div class="c6-dica-n">O que casa sozinho já fica conciliado (gravado na planilha) e não volta a aparecer. Compras novas lançadas daqui já nascem conciliadas. Cada fatura colada fica guardada: dá para continuar depois sem colar de novo, e colar outra vez só soma as compras que ainda não estavam.</div>
       </aside>
     </div>
     <div id="c6Res" class="c6-res"></div>
@@ -1643,7 +1674,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v61';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v62';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -2008,6 +2039,7 @@ function ir(nome) {
   if (nome === 'consultas') carregarConsultas();
   if (nome === 'fluxo') carregarFluxo();
   if (nome === 'fixos') carregarFixos();
+  if (nome === 'cartao' && !_cc) c6Abertas();
 }
 function modoPC() {
   const antes = ehPC();
@@ -2734,6 +2766,7 @@ function pintarDescrever() {
   const host = document.getElementById('dsBox'); if (!host) return;
   const l = descrever();
   if (!l.length) { host.innerHTML = ''; return; }
+  if (ehPC()) return pintarDescreverPC(host, l);
   const r = l[0];
   if (!_ds || _ds.id !== r.id) _ds = { id: r.id, desc: '', cat: r.grupo || r.cat, quem: r.quem || quemAparelho() };
   const d = r.data.split('-');
@@ -2748,10 +2781,63 @@ function pintarDescrever() {
       <input id="dsDesc" value="${escA(_ds.desc)}" placeholder="ex.: presente aniversário da Fulana" autocomplete="off" oninput="_ds.desc=this.value"/></div>
     <div class="ds-chips"><button type="button" class="ds-c nl" onclick="_ds.desc='Não lembro';document.getElementById('dsDesc').value='Não lembro'">Não lembro</button></div>
     <label class="l-rot">Grupo</label><div class="ds-chips">${(_cfg.categorias || []).map(c => chip(c, _ds.cat, 'cat')).join('')}</div>
-    <label class="l-rot">Quem comprou</label><div class="ds-chips">${(_cfg.pessoas || []).map(p => chip(p, _ds.quem, 'quem')).join('')}</div>
+    <label class="l-rot">Quem comprou</label><div class="ds-chips">${quemOpcoes(_ds.quem).map(p => chip(p, _ds.quem, 'quem')).join('')}</div>
     <div class="ds-ac"><button type="button" class="btn2" style="margin:0" onclick="dsManter()">Manter assim</button>
       <button type="button" class="btn" style="margin:0" onclick="dsSalvar(event)">Salvar · próxima</button></div>
   </div>`;
+}
+/* No computador: todas numa lista, uma embaixo da outra, cada uma numa
+   linha só (o que foi · grupo · quem · ações). Salvar tira só aquela
+   linha: o que foi digitado nas outras fica. */
+const _dsPc = {};
+function dsPcEstado(r) { return _dsPc[r.id] || (_dsPc[r.id] = { desc: '', cat: r.grupo || r.cat, quem: r.quem || quemAparelho() }); }
+function pintarDescreverPC(host, l) {
+  const a = document.activeElement;
+  if (a && a.classList.contains("pp-in") && host.contains(a)) return;   // digitando: não redesenha por baixo
+  const opt = (lista, v) => lista.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+  host.innerHTML = `<div class="pp-cab"><h2>Compras do C6 para descrever <span class="tag-env" id="ppN">${l.length}</span></h2>
+      <span class="pend-t">a descrição ainda é o nome do estabelecimento · escreva o que foi e dê Enter</span></div>
+    <div class="pp-l">${l.map(r => {
+      const st = dsPcEstado(r), d = r.data.split('-'), id = escA(JSON.stringify(r.id));
+      return `<div class="pp-i" data-id="${escA(String(r.id))}">
+        <div class="pp-e"><b title="${escA(r.obs)}">${esc(r.obs)}</b><small>${d[2]}/${d[1]}${r.n > 1 ? ' · ' + r.n + 'x de ' + brl(r.valor / r.n) : ''}</small></div>
+        <div class="pp-v">${brl(r.valor)}</div>
+        <input class="pp-in" value="${escA(st.desc)}" placeholder="O que foi?" aria-label="O que foi" autocomplete="off"
+          oninput="_dsPc[${id}].desc=this.value" onkeydown="if(event.key==='Enter')dsPcSalvar(${id})"/>
+        <select class="csel" aria-label="Grupo" onchange="_dsPc[${id}].cat=this.value">${opt(_cfg.categorias || [], st.cat)}</select>
+        <select class="csel" aria-label="Quem comprou" onchange="_dsPc[${id}].quem=this.value">${opt(quemOpcoes(st.quem), st.quem)}</select>
+        <div class="pp-ac"><button type="button" class="btn-txt" onclick="const i=this.closest('.pp-i').querySelector('.pp-in');i.value='Não lembro';_dsPc[${id}].desc='Não lembro'">Não lembro</button>
+          <button type="button" class="bt pq" title="Deixa a descrição como está" onclick="dsPcManter(${id})">Manter</button>
+          <button type="button" class="bt pq acc" onclick="dsPcSalvar(${id})">Salvar</button></div>
+      </div>`; }).join('')}</div>`;
+}
+function dsPcTira(id) {
+  const el = [...document.querySelectorAll('#dsBox .pp-i')].find(x => x.dataset.id === String(id));
+  if (el) el.remove();
+  delete _dsPc[id];
+  const n = document.querySelectorAll('#dsBox .pp-i').length, b = document.getElementById('ppN');
+  if (!n) pintarDescrever(); else if (b) b.textContent = n;
+  pintarBadge();
+}
+function dsPcSalvar(id) {
+  const r = (_dados.lancs || []).find(x => x.id === id), st = _dsPc[id]; if (!r || !st) return;
+  const desc = String(st.desc || '').trim();
+  if (!desc) {
+    showToast('Escreva o que foi — ou "Não lembro"', 'err');
+    const el = [...document.querySelectorAll('#dsBox .pp-i')].find(x => x.dataset.id === String(id));
+    if (el) el.querySelector('.pp-in').focus();
+    return;
+  }
+  enfileirar('editarLancamento', [r.linha, { desc: r.desc, valor: r.valor }, { desc: desc, cat: st.cat, quem: st.quem }, '']);
+  r.desc = desc; r.cat = st.cat; r.grupo = st.cat; r.quem = st.quem;
+  dadosGravar();
+  showToast('✓ ' + desc, 'ok');
+  dsPcTira(id);
+}
+function dsPcManter(id) {
+  const r = (_dados.lancs || []).find(x => x.id === id); if (!r) return;
+  const ok = dsOk(); ok[dsId(r)] = 1; LS.set('jl_desc_ok', JSON.stringify(ok));
+  dsPcTira(id);
 }
 function dsSalvar(e) {
   const r = (_dados.lancs || []).find(x => x.id === _ds.id); if (!r) return pintarPend();
@@ -2779,6 +2865,7 @@ function pintarPend() {
   const lista = pendVisiveis();
   pintarBadge();
   pintarDescrever();
+  if (!lista.length && ehPC()) { host.innerHTML = `<div class="pp-vazio">${ic('camera', 16)} Nenhuma foto esperando</div>`; return; }
   if (!lista.length) {
     host.innerHTML = `<div class="card"><div class="empty"><div style="display:flex;justify-content:center;margin-bottom:8px;color:var(--acc-tx)">${ic('camera', 28)}</div>
       Nenhuma foto esperando.<br>No Lançar, tire a foto e deixe a descrição em branco: ela aparece aqui.</div></div>`;
@@ -3446,7 +3533,34 @@ function c6Colar() {
   document.getElementById('c6Colar').hidden = false;
   document.getElementById('c6Res').innerHTML = '';
   c6Passos(2);
+  c6Abertas();
   setTimeout(() => document.getElementById('c6Texto').focus(), 30);
+}
+/* ── Conciliações guardadas ──
+   Cada fatura colada fica guardada no servidor (aba _CONCILIACOES): dá
+   para reabrir e continuar sem colar de novo; colar a mesma fatura outra
+   vez só soma as compras que ainda não estavam. */
+function c6Abertas() {
+  const host = document.getElementById('c6Abertas'); if (!host) return;
+  google.script.run
+    .withSuccessHandler(l => {
+      if (!l || !l.length) { host.innerHTML = ''; return; }
+      host.innerHTML = `<div class="sec" style="margin:0 0 8px">Continuar uma conciliação</div><div class="c6-ab">${l.map(c => `
+        <button type="button" class="c6-ab-i" onclick="ccAbrir('${escA(c.chave)}',this)">
+          <span class="c6-ab-t">${esc(c.rotulo)}</span>
+          <span class="c6-ab-s">${c.compras} compras · ${esc(c.em)}</span>
+          <b class="c6-ab-f ${c.falta ? 'a' : 'v'}">${c.falta ? c.falta + ' para resolver' : '✓ em dia'}</b></button>`).join('')}</div>`;
+    })
+    .withFailureHandler(() => { host.innerHTML = ''; })
+    .listarConciliacoes();
+}
+function ccAbrir(chave, btn) {
+  if (btn) { btn.disabled = true; btn.querySelector('.c6-ab-f').innerHTML = '<span class="spin"></span> abrindo…'; }
+  _ccTexto = ''; _ccGrupo = '';
+  google.script.run
+    .withSuccessHandler(ccRecebe)
+    .withFailureHandler(err => { if (btn) btn.disabled = false; showToast((err && err.message) || 'Não abriu', 'err'); c6Abertas(); })
+    .conciliarAbrir(chave);
 }
 function c6Analisar() {
   const texto = document.getElementById('c6Texto').value;
@@ -3455,18 +3569,46 @@ function c6Analisar() {
   const host = document.getElementById('c6Res'), btn = document.getElementById('btnC6');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Conferindo…';
   host.innerHTML = '<section class="cx"><div class="empty">Lendo o extrato e ligando cada compra a um lançamento…</div></section>';
-  ccBuscar(() => { btn.disabled = false; btn.textContent = 'Conciliar'; });
+  ccBuscar(ok => { btn.disabled = false; btn.textContent = 'Conciliar'; if (ok) document.getElementById('c6Texto').value = ''; });
 }
-/** Pede a conciliação ao servidor (de novo, depois de cada decisão) */
+/* Decisões que só vivem na tela ("Deixar", "Não é essa", o que foi digitado
+   numa compra nova) ficam guardadas neste aparelho: reabrir não perde nada. */
+function ccMem() { try { return JSON.parse(LS.get('jl_cc_mem', '{}')) || {}; } catch (e) { return {}; } }
+function ccMemPoe(tipo, k, v) { const m = ccMem(); (m[tipo] = m[tipo] || {})[k] = v; LS.set('jl_cc_mem', JSON.stringify(m)); }
+function ccViraNovo(x, r) {
+  x.status = 'novo'; x.semRegra = false;
+  if (!x.desc) x.desc = x.estab.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
+  if (!x.cat) x.cat = (r.categorias || [])[0] || '';
+  if (!x.quem) x.quem = quemAparelho();
+  delete x.linha;
+}
+function ccMemAplica(r) {
+  const m = ccMem(), naoe = m.naoe || {}, dig = m.dig || {}, fora = m.fora || {};
+  _ccFora = {};
+  (r.soApp || []).forEach(o => { if (fora[r.chave + '|' + o.num]) _ccFora[o.num] = 1; });
+  (r.itens || []).forEach(x => {
+    if (naoe[x.key] && ['parcelas', 'valor', 'fixo'].indexOf(x.status) >= 0) ccViraNovo(x, r);
+    const d = dig[x.key];
+    if (d && x.status === 'novo') ['desc', 'cat', 'quem'].forEach(k => { if (d[k]) x[k] = d[k]; });
+  });
+}
+function ccDeixar(num) {
+  _ccFora[num] = 1; ccMemPoe('fora', _cc.chave + '|' + num, 1);
+  document.getElementById('ccMeio').innerHTML = ccMeio(); ccLados();
+}
+function ccRecebe(r) {
+  ccMemAplica(r);
+  _cc = r;
+  if (r.gravadas) { _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null; }
+  if (!_ccGrupo || !ccLista(_ccGrupo).length) _ccGrupo = (CC_GRUPOS.find(g => g[0] !== 'ok' && ccLista(g[0]).length) || ['ok'])[0];
+  ccRender();
+  if (r.novas > 0) showToast(`✓ ${r.novas} ${r.novas > 1 ? 'compras novas somadas' : 'compra nova somada'} à conciliação guardada`, 'ok');
+  else if (r.novas === 0) showToast('Nada novo: essas compras já estavam guardadas', 'ok');
+}
+/** Pede a conciliação ao servidor */
 function ccBuscar(fim) {
   google.script.run
-    .withSuccessHandler(r => {
-      if (fim) fim();
-      _cc = r;
-      if (r.gravadas) { _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null; }
-      if (!_ccGrupo || !ccLista(_ccGrupo).length) _ccGrupo = (CC_GRUPOS.find(g => g[0] !== 'ok' && ccLista(g[0]).length) || ['ok'])[0];
-      ccRender();
-    })
+    .withSuccessHandler(r => { if (fim) fim(true); ccRecebe(r); })
     .withFailureHandler(err => {
       if (fim) fim();
       document.getElementById('c6Res').innerHTML = `<div class="alert alert-crit"><span class="alert-icon">${ic('info', 18)}</span><span>${esc(err && err.message || 'Erro ao conciliar')}</span></div>`;
@@ -3476,8 +3618,8 @@ function ccBuscar(fim) {
 /** O que cada grupo tem */
 function ccLista(g) {
   if (!_cc) return [];
-  if (g === 'repetida') return _cc.soApp.filter(o => o.motivo !== 'semPar' && !_ccFora[o.linha]);
-  if (g === 'soApp') return _cc.soApp.filter(o => o.motivo === 'semPar' && !_ccFora[o.linha]);
+  if (g === 'repetida') return _cc.soApp.filter(o => o.motivo !== 'semPar' && !_ccFora[o.num]);
+  if (g === 'soApp') return _cc.soApp.filter(o => o.motivo === 'semPar' && !_ccFora[o.num]);
   if (g === 'fixo') return (_cc.fixos || []).filter(f => !f.veioN || Math.abs(f.previsto - f.veio) >= 0.01)
     .concat(_cc.itens.filter(x => x.status === 'fixo' && x.semRegra));
   return _cc.itens.filter(x => x.status === g);
@@ -3507,11 +3649,11 @@ function ccRender() {
   const r = _cc;
   document.getElementById('c6Colar').hidden = true;
   c6Passos(3);
-  const titulo = r.modo === 'fatura' ? `Fatura que vence ${esc(r.venc)}` : `Extrato de ${esc(r.periodo.de)} a ${esc(r.periodo.ate)}`;
+  const titulo = r.rotulo ? esc(r.rotulo) : r.modo === 'fatura' ? `Fatura que vence ${esc(r.venc)}` : `Extrato de ${esc(r.periodo.de)} a ${esc(r.periodo.ate)}`;
   document.getElementById('c6Res').innerHTML = `
     <div class="cc-topo"><div><div class="cc-tt">${titulo}</div>
       <div class="cx-s" style="font-size:13px" id="ccStatus">${ccStatusHtml()}</div></div>
-      <button type="button" class="bt" onclick="c6Colar()">Colar outro</button></div>
+      <button type="button" class="bt" onclick="c6Colar()">Outra fatura</button></div>
     <div class="cc">
       <nav class="cx cc-fila" id="ccFila" aria-label="Grupos">${ccFilaHtml()}</nav>
       <section class="cc-meio" id="ccMeio">${ccMeio()}</section>
@@ -3551,7 +3693,7 @@ function ccMeio() {
           <div class="cc-s" style="color:var(--txt)">${o.motivo === 'repetida' ? 'Igual à ' + esc(o.gemea) + ', que já casou com o C6.' : o.motivo === 'fixo' ? 'Já vem como conta fixa: ' + esc(o.gemea) + '.' : 'Não achei no extrato.'}</div></div>
         <span class="cc-v">${brl(o.valor)}</span></div>
       <div class="cc-ac"><button type="button" class="bt perigo" onclick="ccApagar(${o.linha})">Apagar</button>
-        <button type="button" class="bt" onclick="_ccFora[${o.linha}]=1;ccRender()">${g === 'repetida' ? 'Não é repetida' : 'Deixar'}</button></div></section>`).join('');
+        <button type="button" class="bt" onclick="ccDeixar(${escA(JSON.stringify(o.num))})">${g === 'repetida' ? 'Não é repetida' : 'Deixar'}</button></div></section>`).join('');
   } else if (g === 'parcelas') {
     corpo = l.map(x => `<section class="cx cc-card"><div class="cc-par">${c6Lado(x)}${seta}${appLado(x, true)}</div>
       <div class="cc-ac"><button type="button" class="bt acc" onclick="ccLigar(${x.id},'n')">Corrigir para ${x.nparc > 1 ? x.nparc + 'x' : 'à vista'}</button>
@@ -3603,7 +3745,11 @@ function ccCascata() {
   </aside>`;
 }
 function ccItem(id) { return _cc.itens.find(x => x.id === id); }
-function ccSet(id, campo, v) { const x = ccItem(id); if (x) x[campo] = v; }
+function ccSet(id, campo, v) {
+  const x = ccItem(id); if (!x) return;
+  x[campo] = v;
+  const m = ccMem().dig || {}, d = m[x.key] || {}; d[campo] = v; ccMemPoe('dig', x.key, d);
+}
 /** Manda as decisões e confere de novo (a tela volta já atualizada) */
 /* Cada decisão some da tela na hora e vai para a planilha por trás, numa
    fila (uma de cada vez, na ordem). A tela não volta nem se redesenha: no
@@ -3656,13 +3802,14 @@ function ccConfere(erro) {
         if (v.status === 'novo') { x.status = 'novo'; x.semRegra = false; delete x.linha; }
         ['desc', 'cat', 'quem', 'ctx'].forEach(k => { if (v[k] != null && v[k] !== '') x[k] = v[k]; });
       });
+      ccMemAplica(r);
       _cc = r;
       if (erro) document.getElementById('ccMeio').innerHTML = ccMeio();
       ccLados();
       sincronizar(false);
     })
     .withFailureHandler(() => ccLados())
-    .conciliarC6(_ccTexto);
+    .conciliarAbrir(_cc.chave);
 }
 function ccLigaObj(x, como) {
   const a = { linha: x.linha, conferir: x.conferir, key: x.key };
@@ -3681,11 +3828,8 @@ function ccCorrigirTodas() {
 /** "Não é essa": a compra do C6 vira compra nova (para lançar) */
 function ccNaoE(id) {
   const x = ccItem(id); if (!x) return;
-  x.status = 'novo'; x.semRegra = false;
-  if (!x.desc) x.desc = x.estab.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
-  if (!x.cat) x.cat = (_cc.categorias || [])[0] || '';
-  if (!x.quem) x.quem = quemAparelho();
-  delete x.linha;
+  ccViraNovo(x, _cc);
+  ccMemPoe('naoe', x.key, 1);
   _ccGrupo = 'novo'; ccRender();
 }
 function ccLancar(ids) {
@@ -3740,9 +3884,9 @@ function pergunta(titulo, texto, acao, perigo) {
     d.querySelector('.dlg-nao').focus();
   });
 }
-const VERSAO_PROJETO = 'V06.01';
+const VERSAO_PROJETO = 'V07.00';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v9'], ['sw.js', 'v58']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v59']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -5946,4 +6090,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V06.01 -------- -->
+<!-- -------- index.html V07.00 -------- -->
