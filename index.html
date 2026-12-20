@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html v59 -------- -->
+<!-- -------- index.html V06.00 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -613,7 +613,8 @@ body.pc .pc-side { display:flex; position:fixed; top:12px; left:12px; bottom:12p
 @media (prefers-reduced-transparency: reduce) { :root { --fundo-pc:none; --vidro-pc:var(--s1); --vidro-bd-pc:var(--bd); --vidro-fx:none; --vidro-luz:none } body.pc .pc-side { background:var(--nav); -webkit-backdrop-filter:none; backdrop-filter:none } body.pc::before { display:none } }
 body.pc.side-min .ps-marca { font-size:0; gap:0; justify-content:center; padding:0 0 22px }
 body.pc.side-min .ps-b { justify-content:center; padding:0; position:relative }
-body.pc.side-min .ps-b span, body.pc.side-min .ps-mes, body.pc.side-min .ps-pe > div, body.pc.side-min .ps-ver { display:none }
+body.pc.side-min .ps-b span, body.pc.side-min .ps-mes, body.pc.side-min .ps-pe > div, body.pc.side-min .vx-p { display:none }
+body.pc.side-min .ps-ver { text-align:center; padding:10px 0 0 }
 body.pc.side-min .ps-pe { justify-content:center; padding-left:0; padding-right:0 }
 body.pc.side-min .ps-badge { position:absolute; top:2px; right:2px; min-width:16px; height:16px; padding:0 4px; font-size:10px }
 body.pc.side-min .ps-tog svg { transform:rotate(180deg) }
@@ -1020,6 +1021,58 @@ body.com-pop { overflow:hidden }
 .din:focus { border-color:var(--acc); background:var(--bg) }
 .c6-sub { font-size:12px; color:var(--mut2); padding:0 11px; display:flex; gap:8px; flex-wrap:wrap }
 .c6-ck { width:20px; height:20px; -webkit-appearance:auto; appearance:auto; accent-color:var(--acc); padding:0 }
+/* Conciliar C6 (v60) */
+.cc-topo { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.cc-tt { font-size:18px; font-weight:800 }
+.cc { display:grid; grid-template-columns:240px minmax(0,1fr) 300px; gap:16px; align-items:start }
+@media (max-width:1300px) { .cc { grid-template-columns:220px minmax(0,1fr) } .cc-cas { grid-column:1 / -1 } }
+.cc-fila { padding:10px; display:flex; flex-direction:column; gap:2px; position:sticky; top:16px }
+.cc-g { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:8px 12px; border-radius:12px; border:0; background:transparent; color:var(--txt); font:600 14px var(--f-tx); text-align:left }
+.cc-g:hover { background:var(--s2) } .cc-g.on { background:var(--acc-soft); color:var(--acc-tx) }
+.cc-n { font-family:var(--f-num); font-size:12px; font-weight:600; border-radius:8px; padding:2px 8px; background:var(--s3); color:var(--txt) }
+.cc-n.r { background:var(--danger-soft); color:var(--danger) } .cc-n.a { background:var(--acc-soft); color:var(--acc-tx) }
+.cc-n.v { background:var(--ok-soft); color:var(--ok) } .cc-n.b { background:var(--vr-soft); color:var(--vr) }
+.cc-sep { height:1px; background:var(--bd); margin:6px 4px }
+.cc-meio { display:flex; flex-direction:column; gap:12px; min-width:0 }
+.cc-h { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.cc-h h2 { font-size:17px; font-weight:800 } .cc-h p { font-size:13px; color:var(--mut); margin-top:2px }
+.cc-card { padding:14px 18px; display:flex; flex-direction:column; gap:10px }
+.cc-par { display:grid; grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr); gap:8px; align-items:center }
+.cc-seta { color:var(--mut2); display:flex; justify-content:center }
+.cc-lado { background:var(--s2); border-radius:12px; padding:10px 12px; min-width:0 }
+.cc-lado small { display:block; font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--mut2); text-transform:uppercase; margin-bottom:3px }
+.cc-t { font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.cc-s { font-size:12.5px; color:var(--mut); margin-top:2px }
+.cc-v { font-family:var(--f-num); font-weight:600; white-space:nowrap }
+.cc-dif { color:var(--warn); font-weight:700 }
+.cc-ac { display:flex; gap:8px; flex-wrap:wrap }
+.cc-li { display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid var(--bd); font-size:13.5px }
+.cx > .cc-li:first-child { border-top:0 }
+.cc-novo { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap:8px }
+.cc-cas { padding:16px 18px }
+.cc-w { display:flex; justify-content:space-between; gap:10px; width:100%; padding:8px 0; border:0; border-top:1px solid var(--bd); background:none; color:var(--txt); font:500 13px var(--f-tx); text-align:left }
+button.cc-w { cursor:pointer } button.cc-w:hover span:first-child { color:var(--acc-tx) }
+.cc-w.tot { border-top:2px solid var(--txt); font-weight:800 }
+.bt.perigo { color:var(--danger) } .bt.vermelho { border:0; background:var(--danger); color:var(--on-danger); font-weight:800 }
+/* popups do sistema */
+.dlg { border:1px solid var(--bd); border-radius:18px; background:var(--s1); color:var(--txt); padding:22px; max-width:440px; width:calc(100% - 40px); box-shadow:var(--sombra) }
+.dlg::backdrop { background:rgba(0,0,0,.55) }
+.dlg h3 { font-size:17px; font-weight:800; margin:0 34px 8px 0 }
+.dlg p { font-size:14px; color:var(--mut); line-height:1.5; margin:0 }
+.dlg-x { position:absolute; top:10px; right:10px; width:40px; height:40px; border:0; background:none; color:var(--mut); font-size:22px; border-radius:10px }
+.dlg-ac { display:flex; justify-content:flex-end; gap:8px; margin-top:18px }
+.versoes { display:grid; grid-template-columns:1fr auto; gap:6px 24px; font-size:14px; margin-top:6px }
+.versoes b { font-family:var(--f-num) }
+.versao-btn { background:none; border:0; padding:0; color:inherit; font:inherit; text-decoration:underline dotted; text-underline-offset:3px; cursor:pointer }
+/* celular: descrever compras do C6 */
+.ds-est { font-size:16px; font-weight:800; overflow-wrap:anywhere }
+.ds-val { font-family:var(--f-num); font-weight:600; font-size:28px; letter-spacing:-1px; margin-top:6px }
+.ds-chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px }
+.ds-c { min-height:40px; padding:0 14px; border-radius:20px; border:1.5px solid var(--bd); background:transparent; color:var(--txt); font:600 13.5px var(--f-tx) }
+.ds-c.on { background:var(--acc); border-color:var(--acc); color:var(--acc-on); font-weight:800 }
+.ds-c.nl { color:var(--mut); border-style:dashed }
+.etq.c6 { background:var(--ok-soft); color:var(--ok) }
+.ds-ac { display:grid; grid-template-columns:1fr 2fr; gap:10px; margin-top:4px }
 .c6-barra { position:sticky; bottom:0; padding:14px 0 20px; background:linear-gradient(to bottom,transparent,var(--bg) 30%); display:flex; align-items:center; gap:14px; flex-wrap:wrap; z-index:5 }
 
 /* ── Configurações: fechamento e grupos ── */
@@ -1288,7 +1341,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
   <button type="button" class="ps-b" data-t="lancs" onclick="ir('lancs')"><i data-ic="recibo" data-s="19"></i><span>Lançamentos</span></button>
   <button type="button" class="ps-b" data-t="fluxo" onclick="ir('fluxo')"><i data-ic="dinheiro" data-s="19"></i><span>Fluxo do mês</span></button>
   <button type="button" class="ps-b" data-t="fixos" onclick="ir('fixos')"><i data-ic="cartao" data-s="19"></i><span>Contas fixas</span></button>
-  <button type="button" class="ps-b" data-t="cartao" onclick="ir('cartao')"><i data-ic="baixar" data-s="19"></i><span>Importar C6</span></button>
+  <button type="button" class="ps-b" data-t="cartao" onclick="ir('cartao')"><i data-ic="baixar" data-s="19"></i><span>Conciliar C6</span></button>
   <button type="button" class="ps-b" data-t="consultas" onclick="ir('consultas')"><i data-ic="coracao" data-s="19"></i><span>Consultas</span></button>
   <button type="button" class="ps-b" data-t="pend" onclick="ir('pend')"><i data-ic="camera" data-s="19"></i><span>Pendências</span><b class="ps-badge" id="psBadge" hidden></b></button>
   <button type="button" class="ps-b" data-t="plano" onclick="ir('plano')"><i data-ic="plano" data-s="19"></i><span>Plano</span></button>
@@ -1309,7 +1362,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
     <header class="pch">
       <div><h1>Lançamentos</h1><div class="pch-s" id="lsSub">—</div></div>
       <div class="pch-d">
-        <button type="button" class="bt" onclick="ir('cartao')"><i data-ic="baixar" data-s="18"></i>Importar C6</button>
+        <button type="button" class="bt" onclick="ir('cartao')"><i data-ic="baixar" data-s="18"></i>Conciliar C6</button>
         <button type="button" class="bt acc" onclick="abrirLancar()">+ Lançar gasto</button>
       </div>
     </header>
@@ -1333,37 +1386,48 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <!-- ══ Configurações (feita para o computador) ═══════════════ -->
 <section class="tela pc-only" id="t-config"><div class="pcw" id="cfConteudo"><div class="esq" style="height:190px"></div></div></section>
 
-<!-- ══ CARTÃO (importar o C6) — só no computador ═════════════ -->
+<!-- ══ CARTÃO (conciliar o C6) — só no computador ════════════ -->
 <section class="tela" id="t-cartao">
   <div class="pcw larga">
     <header class="pch">
-      <div><h1>Importar C6</h1><div class="pch-s">o app confere o extrato com a planilha e só sugere lançar o que falta</div></div>
-      <ol class="passos" id="c6Passos" aria-label="Passos"><li class="feito"><b>1</b>Copie no C6</li><li class="on"><b>2</b>Cole aqui</li><li><b>3</b>Revise e lance</li></ol>
+      <div><h1>Conciliar C6</h1><div class="pch-s">cada compra do C6 fica ligada a um lançamento; aparece só o que precisa de vocês</div></div>
+      <ol class="passos" id="c6Passos" aria-label="Passos"><li class="feito"><b>1</b>Copie no C6</li><li class="on"><b>2</b>Cole aqui</li><li><b>3</b>Resolva</li></ol>
     </header>
     <div class="c6-colar" id="c6Colar">
       <section class="cx c6-cola">
         <label for="c6Texto" class="c6-cola-t">Cole aqui o que copiou do C6</label>
         <div class="c6-zona">
-          <textarea id="c6Texto" placeholder="sexta-feira, 23/10/26&#10;Supermercados / Mercearia / Padarias&#10;NOVA CHARM Praia G&#10;R$ 56,51&#10;…"></textarea>
+          <textarea id="c6Texto" placeholder="Vencimento: 05 de janeiro de 2027&#10;…&#10;Sábado, 19/12/26&#10;Especialidade varejo&#10;LOJAS RENASCER PRAIA G&#10;R$ 60,52&#10;…"></textarea>
           <span>Ctrl+V</span>
         </div>
         <div class="c6-cola-b">
-          <button type="button" class="bt acc grande" id="btnC6" onclick="c6Analisar(event,'texto')">Analisar</button>
-          <button type="button" class="bt" onclick="c6Analisar(event,'aba')">ou ler a aba DownloadC6</button>
+          <button type="button" class="bt acc grande" id="btnC6" onclick="c6Analisar()">Conciliar</button>
         </div>
       </section>
       <aside class="c6-dicas">
         <div class="sec" style="margin:0">O que dá para colar</div>
-        <div class="cx c6-dica"><span class="c6-dica-ic"><i data-ic="recibo" data-s="22"></i></span>
-          <div><b>Linha do tempo</b><p>No app do C6: Cartão → <b style="color:var(--txt)">linha do tempo</b> → Ctrl+A, Ctrl+C. Confere compra por compra e separa o que já está lançado, o que é fixo e o que foi cancelado.</p></div></div>
         <div class="cx c6-dica"><span class="c6-dica-ic ok"><i data-ic="cartao" data-s="22"></i></span>
-          <div><b>Tela da fatura</b><p>A página com "Total dessa fatura". Só guarda o total real do mês, para o Painel comparar com o que a planilha previa.</p></div></div>
-        <div class="c6-dica-n">Fotos pendentes com valor são ligadas sozinhas à compra certa — a descrição da foto vira a descrição do lançamento.</div>
+          <div><b>Tela da fatura (melhor)</b><p>No C6: Cartão → <b style="color:var(--txt)">fatura</b> (aberta ou fechada) → Ctrl+A, Ctrl+C. Concilia a fatura inteira, parcelas antigas incluídas, e mostra de onde vem a diferença para o previsto no app.</p></div></div>
+        <div class="cx c6-dica"><span class="c6-dica-ic"><i data-ic="recibo" data-s="22"></i></span>
+          <div><b>Linha do tempo</b><p>No C6: Cartão → <b style="color:var(--txt)">linha do tempo</b> → Ctrl+A, Ctrl+C. Concilia as compras do período copiado.</p></div></div>
+        <div class="c6-dica-n">O que casa sozinho já fica conciliado (gravado na planilha) e não volta a aparecer. Compras novas lançadas daqui já nascem conciliadas.</div>
       </aside>
     </div>
     <div id="c6Res" class="c6-res"></div>
   </div>
 </section>
+
+<!-- ══ popups do sistema ═════════════════════════════════════ -->
+<dialog class="dlg" id="dlgPerg" aria-labelledby="dlgPergT">
+  <button type="button" class="dlg-x" aria-label="Fechar">×</button>
+  <h3 id="dlgPergT"></h3><p></p>
+  <div class="dlg-ac"><button type="button" class="bt dlg-nao">Cancelar</button><button type="button" class="bt dlg-ok"></button></div>
+</dialog>
+<dialog class="dlg" id="dlgVer" aria-labelledby="dlgVerT">
+  <button type="button" class="dlg-x" aria-label="Fechar">×</button>
+  <h3 id="dlgVerT"></h3><div class="versoes"></div>
+  <div class="dlg-ac"><button type="button" class="bt dlg-nao">Fechar</button></div>
+</dialog>
 
 <!-- ══ COMPUTADOR: Fluxo do mês ══════════════════════════════ -->
 <section class="tela pc-only" id="t-fluxo"><div class="pcw" id="fxConteudo"><div class="esq" style="height:190px"></div></div></section>
@@ -1467,8 +1531,8 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 
 <!-- ══ PENDÊNCIAS ════════════════════════════════════════════ -->
 <section class="tela" id="t-pend">
-  <header class="topo"><div><div class="marca">Pendências</div><div class="hoje">fotos para descrever e lançar</div></div></header>
-  <div class="faixa"><i data-ic="info" data-s="18"></i><span>Quando você importa o C6, as fotos com valor são ligadas sozinhas à compra certa.</span></div>
+  <header class="topo"><div><div class="marca">Pendências</div><div class="hoje">compras do C6 e fotos para descrever</div></div></header>
+  <div id="dsBox"></div>
   <div id="pLista"></div>
 </section>
 
@@ -1579,7 +1643,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v59';   // sobe junto com a linha do topo do arquivo
+const VERSAO_INDEX = 'v60';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -1803,9 +1867,10 @@ function aplicarListas(l) {
   _cfg = Object.assign(_cfg, l);
   if (!_cfg.pessoas || !_cfg.pessoas.length) _cfg.pessoas = ['Lucas', 'Jéssica'];
   if (!_cfg.cartoes || !_cfg.cartoes.length) _cfg.cartoes = [{ nome: 'C6', fecha: 27, vence: 5, cor: '#F2B33D' }];
-  const ver = `index.html ${VERSAO_INDEX} · code.gs ${l.versao || '(antigo)'}`;
-  document.getElementById('verInfo').textContent = ver;
-  document.getElementById('psVer').textContent = ver;
+  // link discreto "Projeto Vxx.yy": abre o popup com a versão de cada arquivo
+  const ver = `<button type="button" class="versao-btn" onclick="abrirVersoes()"><span class="vx-p">Projeto </span>${VERSAO_PROJETO}</button>`;
+  document.getElementById('verInfo').innerHTML = ver;
+  document.getElementById('psVer').innerHTML = ver;
   pintarQuem();
 }
 function pintarQuem() {
@@ -2646,8 +2711,66 @@ function pendVisiveis() {
   }).reverse();
   return novas.concat((_pend || []).filter(p => !fora[p.id]));
 }
+/* ── Compras do C6 para descrever (pensado para o celular) ──
+   Lançamento importado do C6 que ficou com o nome do estabelecimento como
+   descrição ("Mercadolivre*mercadol", 415,37): aqui vocês escrevem o que foi,
+   acertam o grupo e quem comprou — ou "Não lembro". "Manter assim" vale
+   neste aparelho. Grava pela fila, como o Lançar. */
+const dsChave = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const dsId = r => r.data + '|' + r.valor + '|' + r.obs;
+function dsOk() { try { return JSON.parse(LS.get('jl_desc_ok', '{}')) || {}; } catch (e) { return {}; } }
+function descrever() {
+  const L = _dados.lancs || [], ok = dsOk();
+  const lim = new Date(); lim.setDate(lim.getDate() - 120);
+  const limISO = isoDe(lim);
+  return L.filter(r => {
+    if (r.vr || !r.cartao || !r.obs || r.data < limISO || ok[dsId(r)]) return false;
+    const kd = dsChave(String(r.desc).replace(/\([^)]*\)/g, '')), ko = dsChave(r.obs);
+    return kd.length >= 3 && ko.indexOf(kd) >= 0;   // a descrição é só o nome do estabelecimento
+  }).sort((a, b) => b.data.localeCompare(a.data));
+}
+let _ds = null;   // o que está sendo descrito: {id, desc, cat, quem}
+function pintarDescrever() {
+  const host = document.getElementById('dsBox'); if (!host) return;
+  const l = descrever();
+  if (!l.length) { host.innerHTML = ''; return; }
+  const r = l[0];
+  if (!_ds || _ds.id !== r.id) _ds = { id: r.id, desc: '', cat: r.grupo || r.cat, quem: r.quem || quemAparelho() };
+  const d = r.data.split('-');
+  const chip = (v, atual, campo) => `<button type="button" class="ds-c${v === atual ? ' on' : ''}" aria-pressed="${v === atual}" onclick="_ds.${campo}=${escA(JSON.stringify(v))};pintarDescrever()">${esc(v)}</button>`;
+  host.innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="sec" style="margin:0">Compras do C6 para descrever</div>
+      <span class="tag-env" style="margin:0">${l.length}</span></div>
+    <div style="margin-top:12px"><div class="ds-est">${esc(r.obs)}</div>
+      <div class="pend-t">${d[2]}/${d[1]}${r.quem ? ' · ' + esc(r.quem) : ''}${r.n > 1 ? ' · ' + r.n + 'x de ' + brl(r.valor / r.n) : ''}</div>
+      <div class="ds-val">${brl(r.valor)}</div></div>
+    <div class="field" style="margin:14px 0 0"><label for="dsDesc">O que foi?</label>
+      <input id="dsDesc" value="${escA(_ds.desc)}" placeholder="ex.: presente aniversário da Fulana" autocomplete="off" oninput="_ds.desc=this.value"/></div>
+    <div class="ds-chips"><button type="button" class="ds-c nl" onclick="_ds.desc='Não lembro';document.getElementById('dsDesc').value='Não lembro'">Não lembro</button></div>
+    <label class="l-rot">Grupo</label><div class="ds-chips">${(_cfg.categorias || []).map(c => chip(c, _ds.cat, 'cat')).join('')}</div>
+    <label class="l-rot">Quem comprou</label><div class="ds-chips">${(_cfg.pessoas || []).map(p => chip(p, _ds.quem, 'quem')).join('')}</div>
+    <div class="ds-ac"><button type="button" class="btn2" style="margin:0" onclick="dsManter()">Manter assim</button>
+      <button type="button" class="btn" style="margin:0" onclick="dsSalvar(event)">Salvar · próxima</button></div>
+  </div>`;
+}
+function dsSalvar(e) {
+  const r = (_dados.lancs || []).find(x => x.id === _ds.id); if (!r) return pintarPend();
+  const desc = String(_ds.desc || '').trim();
+  if (!desc) { showToast('Escreva o que foi — ou toque em "Não lembro"', 'err'); document.getElementById('dsDesc').focus(); return; }
+  if (e && e.target) addRipple(e.target, e);
+  enfileirar('editarLancamento', [r.linha, { desc: r.desc, valor: r.valor }, { desc: desc, cat: _ds.cat, quem: _ds.quem }, '']);
+  r.desc = desc; r.cat = _ds.cat; r.grupo = _ds.cat; r.quem = _ds.quem;   // some da lista na hora
+  dadosGravar(); _ds = null;
+  showToast('✓ Descrito', 'ok');
+  pintarPend();
+}
+function dsManter() {
+  const r = (_dados.lancs || []).find(x => x.id === _ds.id); if (!r) return;
+  const ok = dsOk(); ok[dsId(r)] = 1; LS.set('jl_desc_ok', JSON.stringify(ok));
+  _ds = null; pintarPend();
+}
 function pintarBadge() {
-  const n = pendVisiveis().length;
+  const n = pendVisiveis().length + (_dados.lancs ? descrever().length : 0);
   ['navBadge', 'psBadge'].forEach(id => { const b = document.getElementById(id); if (b) { b.hidden = !n; b.textContent = n || ''; } });
   if (_barra) _barra.setBadge('pend', n ? String(n) : '');
 }
@@ -2655,6 +2778,7 @@ function pintarPend() {
   const host = document.getElementById('pLista');
   const lista = pendVisiveis();
   pintarBadge();
+  pintarDescrever();
   if (!lista.length) {
     host.innerHTML = `<div class="card"><div class="empty"><div style="display:flex;justify-content:center;margin-bottom:8px;color:var(--acc-tx)">${ic('camera', 28)}</div>
       Nenhuma foto esperando.<br>No Lançar, tire a foto e deixe a descrição em branco: ela aparece aqui.</div></div>`;
@@ -3300,192 +3424,278 @@ function plSimOut() {
   </div>`;
 }
 
-/* ══ CARTÃO: importar o C6 ═══════════════════════════════════
-   O servidor (importarC6) lê o extrato, separa o que já está lançado,
-   o que é fixo, o que foi cancelado, liga as fotos pendentes e sugere
-   descrição e categoria. A tela da fatura só guarda o total do mês.
-   Passos: 1 copiar no C6 · 2 colar aqui · 3 revisar e lançar. */
-let _c6 = null, _c6Fonte = 'texto', _c6Aba = 0;
+/* ══ CONCILIAR C6 (computador) ════════════════════════════════
+   Cola a tela da fatura do C6 (ou a linha do tempo). O servidor
+   (conciliarC6) liga cada compra a um lançamento e grava a ligação na
+   coluna AH; o que casou sozinho já fica conciliado. Aqui aparece só o
+   que precisa de vocês, em grupos, e — com a fatura — de onde vem a
+   diferença entre o previsto no app e o total do C6.
+   Passos: 1 copiar no C6 · 2 colar aqui · 3 resolver. */
+let _cc = null, _ccTexto = '', _ccGrupo = '', _ccFora = {};
+const CC_GRUPOS = [
+  ['repetida', 'Repetidas no app', 'r'], ['parcelas', 'Parcelas diferentes', 'a'], ['valor', 'Valor diferente', 'a'],
+  ['novo', 'Só no C6', 'a'], ['soApp', 'Só no app', 'r'], ['fixo', 'Contas fixas', 'b'],
+  ['estorno', 'Estornos', ''], ['ok', 'Conciliadas', 'v']
+];
 function c6Passos(n) {
-  document.getElementById('c6Passos').innerHTML = [['1', 'Copie no C6'], ['2', 'Cole aqui'], ['3', 'Revise e lance']]
+  document.getElementById('c6Passos').innerHTML = [['1', 'Copie no C6'], ['2', 'Cole aqui'], ['3', 'Resolva']]
     .map((p, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'feito' : ''}"><b>${p[0]}</b>${p[1]}</li>`).join('');
 }
 function c6Colar() {
-  _c6 = null;
+  _cc = null;
   document.getElementById('c6Colar').hidden = false;
   document.getElementById('c6Res').innerHTML = '';
   c6Passos(2);
   setTimeout(() => document.getElementById('c6Texto').focus(), 30);
 }
-function c6Analisar(e, fonte) {
-  const texto = fonte === 'aba' ? '' : document.getElementById('c6Texto').value;
-  if (fonte === 'texto' && !texto.trim()) return showToast('Cole o texto do C6 primeiro', 'err');
-  _c6Fonte = fonte;
+function c6Analisar() {
+  const texto = document.getElementById('c6Texto').value;
+  if (!texto.trim()) return showToast('Cole o texto do C6 primeiro', 'err');
+  _ccTexto = texto; _ccFora = {}; _ccGrupo = '';
   const host = document.getElementById('c6Res'), btn = document.getElementById('btnC6');
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Lendo…';
-  host.innerHTML = '<section class="cx"><div class="empty">Lendo o extrato e conferindo com a planilha…</div></section>';
-  const volta = () => { btn.disabled = false; btn.textContent = 'Analisar'; };
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Conferindo…';
+  host.innerHTML = '<section class="cx"><div class="empty">Lendo o extrato e ligando cada compra a um lançamento…</div></section>';
+  ccBuscar(() => { btn.disabled = false; btn.textContent = 'Conciliar'; });
+}
+/** Pede a conciliação ao servidor (de novo, depois de cada decisão) */
+function ccBuscar(fim) {
   google.script.run
     .withSuccessHandler(r => {
-      volta();
-      if (r && r.tipo === 'fatura') { c6Fatura(r); return; }
-      _c6 = r;
-      // marcado de saída: só o que é novo. "Parecido" e "fixo" ficam para você decidir.
-      _c6.itens.forEach(x => { x.sel = x.status === 'novo'; });
-      _c6Aba = 0;
-      c6Render();
+      if (fim) fim();
+      _cc = r;
+      if (r.gravadas) { _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null; }
+      if (!_ccGrupo || !ccLista(_ccGrupo).length) _ccGrupo = (CC_GRUPOS.find(g => g[0] !== 'ok' && ccLista(g[0]).length) || ['ok'])[0];
+      ccRender();
     })
     .withFailureHandler(err => {
-      volta();
-      host.innerHTML = `<div class="alert alert-crit"><span class="alert-icon">${ic('info', 18)}</span><span>${esc(err && err.message || 'Erro ao ler o extrato')}</span></div>`;
+      if (fim) fim();
+      document.getElementById('c6Res').innerHTML = `<div class="alert alert-crit"><span class="alert-icon">${ic('info', 18)}</span><span>${esc(err && err.message || 'Erro ao conciliar')}</span></div>`;
     })
-    .importarC6(texto);
+    .conciliarC6(_ccTexto);
 }
-function c6Fatura(r) {
-  const dif = r.total - r.prevista;
+/** O que cada grupo tem */
+function ccLista(g) {
+  if (!_cc) return [];
+  if (g === 'repetida') return _cc.soApp.filter(o => o.motivo !== 'semPar' && !_ccFora[o.linha]);
+  if (g === 'soApp') return _cc.soApp.filter(o => o.motivo === 'semPar' && !_ccFora[o.linha]);
+  if (g === 'fixo') return (_cc.fixos || []).filter(f => !f.veioN || Math.abs(f.previsto - f.veio) >= 0.01)
+    .concat(_cc.itens.filter(x => x.status === 'fixo' && x.semRegra));
+  return _cc.itens.filter(x => x.status === g);
+}
+function ccRender() {
+  const r = _cc;
   document.getElementById('c6Colar').hidden = true;
   c6Passos(3);
-  document.getElementById('c6Res').innerHTML = `<section class="cx" style="padding:22px">
-    <div class="sec">Fatura que vence ${esc(r.venc)} — guardada</div>
-    <div class="kpi-v" style="font-size:30px">${brl(r.total)}</div>
-    <div class="cx-s" style="font-size:13px">A planilha prevê ${brl(r.prevista)}: ${Math.abs(dif) < 0.01 ? 'igual' : brl(Math.abs(dif)) + (dif > 0 ? ' a mais no C6' : ' a menos no C6')}.</div>
-    <div class="an-note">Agora o Painel mostra este valor. Para conferir compra por compra, cole a <strong>linha do tempo</strong> do C6.</div>
-    <div class="cfg-acoes"><button type="button" class="bt" onclick="c6Colar()">Colar outro</button></div></section>`;
-  _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null;
-}
-function c6Render() {
-  const it = _c6.itens;
-  const soma = a => a.reduce((s, x) => s + x.valor, 0);
-  const lancar = it.filter(x => x.status === 'novo' || x.status === 'parecido')
-                   .sort((a, b) => a.faturaOrd - b.faturaOrd || a.data.localeCompare(b.data));
-  const fixos = it.filter(x => x.status === 'fixo'), feitos = it.filter(x => x.status === 'lancado'), canc = it.filter(x => x.status === 'cancelado');
-  const ajustes = fixos.filter(x => x.ajuste && !x.ajusteFeito).length;
-  const abas = [['Para lançar', lancar.length, lancar.length ? brl(soma(lancar)) : 'nada novo'],
-                ['Já lançadas', feitos.length, 'conferidas com a planilha'],
-                ['Fixas', fixos.length, ajustes ? `${ajustes} com valor novo` : 'já entram pela PROJEÇÃO'],
-                ['Canceladas', canc.length, canc.length ? 'estornos' : '—']];
-  document.getElementById('c6Colar').hidden = true;
-  c6Passos(3);
-  const tabela = (lista, comFatura) => {
-    let fat = null;
-    return `<div class="tb-box"><table class="tb c6-tb" style="min-width:900px">
-      <thead><tr><th><span class="so-leitor">Lançar</span></th><th>Data</th><th>Descrição · no C6</th><th>Grupo</th><th>Quem · para</th><th class="r">Valor</th></tr></thead><tbody>
-      ${lista.map(x => {
-        let h = '';
-        if (comFatura && x.fatura !== fat) {
-          fat = x.fatura;
-          const g = lista.filter(y => y.fatura === fat);
-          h = `<tr><td colspan="6" style="border-top:0;padding-top:14px"><div class="c6-fat" style="margin:0">Fatura que vence ${esc(fat)}<span>${g.length} · ${brl(soma(g))}</span></div></td></tr>`;
-        }
-        return h + c6Linha(x);
-      }).join('')}</tbody></table></div>`;
-  };
-  const lista = (l, vazio) => l.length ? l.map(c6Feita).join('') : `<div class="empty">${vazio}</div>`;
-  const conteudo = [
-    lancar.length ? tabela(lancar, true) : '<div class="empty">Tudo deste extrato já está lançado.</div>',
-    lista(feitos, 'Nenhuma compra deste extrato estava lançada.'),
-    fixos.length ? `<div class="c6-hint" style="padding:8px 4px 0">Já entram pela PROJEÇÃO_12M. Marque só se alguma não for fixa.</div>${tabela(fixos, false)}` : '<div class="empty">Nenhuma cobrança fixa neste extrato.</div>',
-    lista(canc, 'Nenhum estorno.')
-  ][_c6Aba];
+  const falta = CC_GRUPOS.filter(g => g[0] !== 'ok' && g[0] !== 'estorno').reduce((s, g) => s + ccLista(g[0]).length, 0);
+  const titulo = r.modo === 'fatura' ? `Fatura que vence ${esc(r.venc)}` : `Extrato de ${esc(r.periodo.de)} a ${esc(r.periodo.ate)}`;
+  const fila = CC_GRUPOS.map((g, i) => {
+    const n = ccLista(g[0]).length;
+    if (!n && g[0] !== 'ok') return '';
+    return (g[0] === 'ok' ? '<div class="cc-sep"></div>' : '') +
+      `<button type="button" class="cc-g${g[0] === _ccGrupo ? ' on' : ''}" aria-pressed="${g[0] === _ccGrupo}" onclick="_ccGrupo='${g[0]}';ccRender()">
+        <span>${g[1]}</span><b class="cc-n ${g[2]}">${n}</b></button>`;
+  }).join('');
   document.getElementById('c6Res').innerHTML = `
-    <div class="cx-s" style="font-size:13px">Extrato de ${esc(_c6.periodo.de)} a ${esc(_c6.periodo.ate)} · ${it.length} compras</div>
-    <div class="c6-tabs">${abas.map((a, i) => `<button type="button" class="c6-tab${i === _c6Aba ? ' on' : ''}" aria-pressed="${i === _c6Aba}" onclick="_c6Aba=${i};c6Render()">
-      <span>${a[0]}</span><b>${a[1]}</b><small>${esc(a[2])}</small></button>`).join('')}</div>
-    <section class="cx" style="padding:8px 14px 10px">${conteudo}</section>
-    <div class="c6-barra">
-      <button type="button" class="bt" onclick="c6Colar()">Colar outro</button>
-      <span style="flex:1"></span>
-      <span class="cx-s" id="c6Conta"></span>
-      <button type="button" class="bt acc grande" id="btnC6Lancar" onclick="c6Lancar(event)"></button>
+    <div class="cc-topo"><div><div class="cc-tt">${titulo}</div>
+      <div class="cx-s" style="font-size:13px">${falta ? `${falta} ${falta > 1 ? 'pontos' : 'ponto'} para resolver` : 'Tudo conciliado'}${r.gravadas ? ` · ${r.gravadas} ${r.gravadas > 1 ? 'compras casaram' : 'compra casou'} sozinha${r.gravadas > 1 ? 's' : ''} agora` : ''}</div></div>
+      <button type="button" class="bt" onclick="c6Colar()">Colar outro</button></div>
+    <div class="cc">
+      <nav class="cx cc-fila" aria-label="Grupos">${fila}</nav>
+      <section class="cc-meio" id="ccMeio">${ccMeio()}</section>
+      ${ccCascata()}
     </div>`;
-  c6Conta();
 }
-function c6Linha(x) {
-  const meta = [x.cat6, x.portador ? 'cartão ' + x.portador : '', x.usd ? 'US$ ' + x.usd : ''].filter(Boolean).join(' · ');
-  const aviso = x.status === 'parecido'
-    ? `<div class="c6-aviso">Parecido com a linha ${x.linha}: <b>${esc(x.linhaDesc)}</b> · ${brl(x.linhaValor)}. É a mesma compra?
-        <div class="c6-ajuste"><button type="button" onclick="c6Substituir(${x.id},this)">Sim: corrigir a linha ${x.linha} para ${brl(x.valor)} em ${esc(x.dataBR)}</button>
-          <span>não é: marque a caixinha para lançar como nova</span></div></div>` : '';
-  const ajuste = x.ajuste && !x.ajusteFeito
-    ? `<div class="c6-ajuste"><span>Planilha: ${brl(x.ajuste.previsto)} · C6: <b style="color:var(--txt)">${brl(x.ajuste.real)}</b></span>
-       <button type="button" onclick="c6Ajustar(${x.id},this)">Usar ${brl(x.ajuste.real)} daqui pra frente</button></div>`
-    : x.ajusteFeito ? '<div class="c6-ajuste"><span style="color:var(--ok)">PROJEÇÃO atualizada</span></div>' : '';
-  const tag = x.status === 'fixo' ? '<span class="c6-tag f">fixa da PROJEÇÃO</span>'
-    : x.origem === 'pendencia' ? `<span class="c6-tag f">descrição da sua foto de ${esc(x.pendDia)}</span>`
-    : x.origem === 'historico' ? '<span class="c6-tag h">↺ descrição que vocês já usam</span>'
-    : '<span class="c6-tag">estabelecimento novo: revise</span>';
-  const opt = (lista, v) => lista.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
-  const pessoas = quemOpcoes(x.quem);
-  return `<tr class="${x.sel ? '' : 'off'}" id="c6i${x.id}">
-    <td><input type="checkbox" class="c6-ck"${x.sel ? ' checked' : ''} aria-label="Lançar ${escA(x.estab)}" onchange="c6Sel(${x.id},this.checked)"/></td>
-    <td class="mu nm">${esc(x.dataBR)}</td>
-    <td><input class="din" value="${escA(x.desc)}" aria-label="Descrição" placeholder="Descrição" autocomplete="off" oninput="c6Set(${x.id},'desc',this.value)"/>
-      <div class="c6-sub"><span>${esc(x.estab)}${meta ? ' · ' + esc(meta) : ''}</span>${tag}</div>${aviso}${ajuste}</td>
-    <td><select class="csel" aria-label="Grupo" onchange="c6Set(${x.id},'cat',this.value)">${opt(_c6.categorias, x.cat)}</select></td>
-    <td style="white-space:nowrap"><select class="csel pes" aria-label="Quem comprou" onchange="c6Set(${x.id},'quem',this.value)">${opt(pessoas, x.quem)}</select>
-      <select class="csel pes" aria-label="Para quem" onchange="c6Set(${x.id},'ctx',this.value)">${opt(_c6.contextos, x.ctx)}</select></td>
-    <td class="r"><div class="nm">${brl(x.valor)}</div>${x.nparc > 1 ? `<div class="c6-parc">${x.nparc}× de ${brl(x.valor / x.nparc)}</div>` : ''}</td>
-  </tr>`;
-}
-function c6Feita(x) {
-  const sub = x.status === 'lancado' ? `linha ${x.linha} · ${esc(x.linhaDesc)}` : 'estornada' + (x.portador ? ' · cartão ' + esc(x.portador) : '');
-  return `<div class="c6-li"><div class="c6-main"><div class="c6-estab">${esc(x.estab)}</div><div class="c6-meta">${esc(x.dataBR)} · ${sub}</div></div><div class="c6-val">${brl(x.valor)}</div></div>`;
-}
-function c6Sel(id, on) { _c6.itens[id].sel = on; document.getElementById('c6i' + id).classList.toggle('off', !on); c6Conta(); }
-function c6Set(id, campo, v) { _c6.itens[id][campo] = v; }
-function c6Conta() {
-  const b = document.getElementById('btnC6Lancar'); if (!b) return;
-  const sel = _c6.itens.filter(x => x.sel);
-  b.disabled = !sel.length;
-  b.textContent = sel.length ? `Lançar ${sel.length} · ${brl(sel.reduce((s, x) => s + x.valor, 0))}` : 'Nada marcado';
-  document.getElementById('c6Conta').textContent = `${sel.length} de ${_c6.itens.filter(x => x.status === 'novo' || x.status === 'parecido').length} marcadas`;
-}
-function c6Ajustar(id, btn) {
-  const x = _c6.itens[id]; if (!x || !x.ajuste) return;
-  btn.disabled = true; btn.textContent = 'Atualizando…';
-  google.script.run
-    .withSuccessHandler(r => { x.ajusteFeito = true; showToast(`✓ ${r.desc}: ${brl(r.valor)} em ${r.meses} meses`, 'ok'); c6Render(); _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null; })
-    .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Tentar de novo'; showToast(err.message || 'Erro', 'err'); })
-    .ajustarFixo(x.ajuste.linha, x.ajuste.yyyymm, x.ajuste.real);
-}
-/** "Parecido" que é a mesma compra, lançada com valor ou data errados: a linha da planilha
-    fica com o valor e a data do C6 (descrição, grupo e quem continuam os de vocês) */
-function c6Substituir(id, btn) {
-  const x = _c6.itens[id]; if (!x || !x.linha) return;
-  btn.disabled = true; btn.textContent = 'Corrigindo…';
-  google.script.run
-    .withSuccessHandler(() => {
-      x.status = 'lancado'; x.sel = false; x.linhaValor = x.valor;
-      _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null;
-      showToast(`✓ Linha ${x.linha} corrigida: ${brl(x.valor)} em ${x.dataBR}`, 'ok');
-      c6Render(); sincronizar(false);
-    })
-    .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Tentar de novo'; showToast((err && err.message) || 'Erro ao corrigir', 'err'); })
-    .editarLancamento(x.linha, { desc: x.linhaDesc, valor: x.linhaValor }, { valor: x.valor, data: x.data }, '');
-}
-function c6Lancar(e) {
-  const btn = document.getElementById('btnC6Lancar');
-  const sel = _c6.itens.filter(x => x.sel);
-  if (!sel.length) return;
-  const vazio = sel.find(x => !String(x.desc || '').trim());
-  if (vazio) {
-    showToast('Falta a descrição de ' + vazio.estab, 'err');
-    if (_c6Aba !== 0 && vazio.status !== 'fixo') { _c6Aba = 0; c6Render(); }
-    const el = document.getElementById('c6i' + vazio.id);
-    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.querySelector('.din').focus(); }
-    return;
+const ccParc = (n, v) => n > 1 ? `${n}x de ${brl(v / n)}` : 'à vista';
+function ccMeio() {
+  const g = _ccGrupo, l = ccLista(g), def = CC_GRUPOS.find(x => x[0] === g) || CC_GRUPOS[0];
+  const fat = _cc.modo === 'fatura';
+  const txt = {
+    repetida: 'Lançadas duas vezes no app (ou lançadas e também contas fixas). Apague a que sobrou.',
+    parcelas: 'O valor bate, mas o número de parcelas no app é outro.',
+    valor: 'Mesmo dia e valor perto: confira se é a mesma compra.',
+    novo: 'Estão no C6 e não no app. Revise e lance.',
+    soApp: 'Estão no app e não neste extrato. Pode ser compra que ainda não entrou, ou que não existe.',
+    fixo: 'Contas fixas da BASE pagas no C6 que não vieram ou vieram com outro valor.',
+    estorno: 'Estornos do C6. Só para conferir.',
+    ok: 'Compras do C6 ligadas a um lançamento. A ligação fica gravada na planilha.'
+  }[g];
+  let massa = '';
+  if (g === 'repetida' && l.length > 1) massa = `<button type="button" class="bt vermelho" onclick="ccApagarTodas()">Apagar as ${l.length}</button>`;
+  if (g === 'novo' && l.length > 1) massa = `<button type="button" class="bt acc" onclick="ccLancarTodas()">Lançar todas (${l.length})</button>`;
+  if (g === 'parcelas' && l.length > 1) massa = `<button type="button" class="bt acc" onclick="ccCorrigirTodas()">Corrigir todas (${l.length})</button>`;
+  const cab = `<div class="cc-h"><div><h2>${def[1]}</h2><p>${txt}</p></div>${massa}</div>`;
+  if (!l.length) return cab + '<section class="cx"><div class="empty">Nada aqui.</div></section>';
+  const c6Lado = x => `<div class="cc-lado"><small>No C6</small><div class="cc-t">${esc(x.estab)}</div>
+      <div class="cc-s">${esc(x.dataBR)} · <span class="cc-v">${brl(fat ? x.valor : x.tot)}</span>${x.nparc > 1 ? ` · <b class="cc-dif">${fat ? 'parcela de ' + x.nparc + 'x' : ccParc(x.nparc, x.tot)}</b>` : ''}</div></div>`;
+  const appLado = (x, destaque) => `<div class="cc-lado"><small>No app · #${esc(String(x.linhaNum))}</small><div class="cc-t">${esc(x.linhaDesc)}</div>
+      <div class="cc-s">${esc(x.linhaData)} · <span class="cc-v">${brl(x.linhaValor)}</span> · <b class="${destaque ? 'cc-dif' : ''}">${ccParc(x.linhaN, x.linhaValor)}</b></div></div>`;
+  const seta = `<span class="cc-seta" aria-hidden="true">${ic('chevR', 18)}</span>`;
+  let corpo = '';
+  if (g === 'repetida' || g === 'soApp') {
+    corpo = l.map(o => `<section class="cx cc-card"><div class="cc-li" style="border:0;padding:0">
+        <div style="flex:1;min-width:0"><div class="cc-t">#${esc(String(o.num))} ${esc(o.desc)}</div>
+          <div class="cc-s">${esc(o.dataBR)} · ${ccParc(o.n, o.valor)}${o.quem ? ' · ' + esc(o.quem) : ''}${fat && o.n > 1 ? ` · pesa ${brl(o.mes)} nesta fatura` : ''}</div>
+          <div class="cc-s" style="color:var(--txt)">${o.motivo === 'repetida' ? 'Igual à ' + esc(o.gemea) + ', que já casou com o C6.' : o.motivo === 'fixo' ? 'Já vem como conta fixa: ' + esc(o.gemea) + '.' : 'Não achei no extrato.'}</div></div>
+        <span class="cc-v">${brl(o.valor)}</span></div>
+      <div class="cc-ac"><button type="button" class="bt perigo" onclick="ccApagar(${o.linha})">Apagar</button>
+        <button type="button" class="bt" onclick="_ccFora[${o.linha}]=1;ccRender()">${g === 'repetida' ? 'Não é repetida' : 'Deixar'}</button></div></section>`).join('');
+  } else if (g === 'parcelas') {
+    corpo = l.map(x => `<section class="cx cc-card"><div class="cc-par">${c6Lado(x)}${seta}${appLado(x, true)}</div>
+      <div class="cc-ac"><button type="button" class="bt acc" onclick="ccLigar(${x.id},'n')">Corrigir para ${x.nparc > 1 ? x.nparc + 'x' : 'à vista'}</button>
+        <button type="button" class="bt" onclick="ccLigar(${x.id})">Ligar sem mudar</button></div></section>`).join('');
+  } else if (g === 'valor') {
+    corpo = l.map(x => `<section class="cx cc-card"><div class="cc-par">${c6Lado(x)}${seta}${appLado(x, false)}</div>
+      <div class="cc-s">Diferença: <b class="cc-dif">${brl(Math.abs(x.tot - x.linhaValor))}</b>${x.linhaN !== x.nparc ? ' · parcelas também diferentes' : ''}</div>
+      <div class="cc-ac"><button type="button" class="bt acc" onclick="ccLigar(${x.id},'v')">Usar ${brl(x.tot)} do C6</button>
+        <button type="button" class="bt" onclick="ccLigar(${x.id})">Ligar sem mudar</button>
+        <button type="button" class="bt" onclick="ccNaoE(${x.id})">Não é essa</button></div></section>`).join('');
+  } else if (g === 'novo') {
+    const opt = (lista, v) => lista.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    corpo = l.map(x => `<section class="cx cc-card" id="ccn${x.id}">
+      <div class="cc-li" style="border:0;padding:0"><div style="flex:1;min-width:0"><div class="cc-t">${esc(x.estab)}</div>
+        <div class="cc-s">${esc(x.dataBR)}${x.cat6 ? ' · ' + esc(x.cat6) : ''}${x.portador ? ' · cartão ' + esc(x.portador) : ''}${x.usd ? ' · US$ ' + esc(x.usd) : ''}${x.semRegra ? ' · cobrança fixa sem regra na BASE' : ''}</div></div>
+        <div style="text-align:right"><div class="cc-v">${brl(x.tot)}</div>${x.nparc > 1 ? `<div class="c6-parc">${x.nparc}x de ${brl(x.parcV)}</div>` : ''}</div></div>
+      <div class="cc-novo">
+        <input class="din" value="${escA(x.desc || '')}" aria-label="Descrição" placeholder="Descrição" autocomplete="off" oninput="ccSet(${x.id},'desc',this.value)"/>
+        <select class="csel" aria-label="Grupo" onchange="ccSet(${x.id},'cat',this.value)">${opt(_cc.categorias, x.cat)}</select>
+        <select class="csel" aria-label="Quem comprou" onchange="ccSet(${x.id},'quem',this.value)">${opt(quemOpcoes(x.quem), x.quem)}</select>
+      </div>
+      <div class="cc-ac"><button type="button" class="bt acc" onclick="ccLancar([${x.id}])">Lançar</button>
+        ${x.origem === 'historico' ? '<span class="cx-s" style="align-self:center">↺ descrição que vocês já usam</span>' : ''}</div></section>`).join('');
+  } else if (g === 'fixo') {
+    corpo = '<section class="cx">' + l.map(f => f.estab
+      ? `<div class="cc-li"><div style="flex:1;min-width:0"><div class="cc-t">${esc(f.estab)}</div><div class="cc-s">${esc(f.dataBR)} · está no C6, mas não há conta fixa na BASE</div></div>
+          <span class="cc-v">${brl(f.valor)}</span><button type="button" class="bt pq" onclick="ccNaoE(${f.id})">Lançar como compra</button></div>`
+      : `<div class="cc-li"><div style="flex:1;min-width:0"><div class="cc-t">${esc(f.desc)}</div>
+          <div class="cc-s">${f.veioN ? `previsto ${brl(f.previsto)} · veio <b class="cc-dif">${brl(f.veio)}</b>` : `previsto ${brl(f.previsto)} · <b class="cc-dif">não veio</b>${_cc.modo === 'fatura' ? ' (se o dia ainda não passou, pode vir até o fechamento)' : ''}`}</div></div>
+          ${f.veioN && f.linha ? `<button type="button" class="bt pq" onclick="ccFixo('${escA(f.desc)}',${f.linha},${f.veio},this)">Usar ${brl(f.veio)} daqui pra frente</button>` : ''}</div>`).join('') + '</section>';
+  } else {
+    corpo = '<section class="cx">' + l.map(x => `<div class="cc-li"><div style="flex:1;min-width:0"><div class="cc-t">${esc(x.estab)}</div>
+        <div class="cc-s">${esc(x.dataBR)}${x.linhaNum ? ` · #${esc(String(x.linhaNum))} ${esc(x.linhaDesc)}` : ''}${x.auto ? ' · <span style="color:var(--ok)">ligada agora</span>' : ''}</div></div>
+        <span class="cc-v">${x.status === 'estorno' ? '−' : ''}${brl(fat ? x.valor : x.tot)}</span></div>`).join('') + '</section>';
   }
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Lançando…';
-  const payload = sel.map(x => ({ data: x.data, desc: String(x.desc).trim(), cat: x.cat, ctx: x.ctx, quem: x.quem,
-                                  valor: x.valor, nparc: x.nparc, obs: x.estab, pendenciaId: x.pendenciaId || '' }));
+  return cab + corpo;
+}
+function ccCascata() {
+  const c = _cc.cascata;
+  if (!c) return `<aside class="cx cc-cas"><div class="sec" style="margin:0 0 6px">Resumo</div>
+    <p class="cx-s" style="font-size:13px;line-height:1.5">Colando a <b style="color:var(--txt)">tela da fatura</b> (com “Total dessa fatura”), aqui aparece de onde vem a diferença entre o previsto no app e o total do C6.</p></aside>`;
+  const dif = c.fica - c.totalC6;
+  return `<aside class="cx cc-cas"><div class="sec" style="margin:0 0 6px">De onde vem a diferença</div>
+    <div class="cc-w" style="border-top:0"><span>Previsto no app</span><b class="cc-v">${brl(c.prevista)}</b></div>
+    ${c.linhas.map(x => `<button type="button" class="cc-w" onclick="_ccGrupo='${x.grupo}';ccRender()"><span>${esc(x.rot)}</span>
+      <span class="cc-v" style="color:${x.v < 0 ? 'var(--danger)' : 'var(--txt)'}">${x.v < 0 ? '−' : '+'}${brl(Math.abs(x.v))}</span></button>`).join('')}
+    <div class="cc-w tot"><span>Fica</span><b class="cc-v">${brl(c.fica)}</b></div>
+    <div class="cx-s" style="font-size:12.5px;margin-top:8px;color:${Math.abs(dif) < 0.5 ? 'var(--ok)' : 'var(--warn)'}">Total do C6: ${brl(c.totalC6)}${Math.abs(dif) < 0.01 ? ' ✓' : Math.abs(dif) < 0.5 ? ' · centavos de arredondamento' : ' · sobra ' + brl(Math.abs(dif)) + ' sem explicação'}</div>
+  </aside>`;
+}
+function ccItem(id) { return _cc.itens.find(x => x.id === id); }
+function ccSet(id, campo, v) { const x = ccItem(id); if (x) x[campo] = v; }
+/** Manda as decisões e confere de novo (a tela volta já atualizada) */
+function ccAplicar(acoes, msg) {
+  document.querySelectorAll('#c6Res button').forEach(b => { b.disabled = true; });
   google.script.run
     .withSuccessHandler(r => {
-      showToast(`✓ ${r.gravados} lançadas` + (r.pulados ? ` · ${r.pulados} já existiam` : ''), 'ok');
+      showToast('✓ ' + msg(r), 'ok');
       _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null;
-      c6Analisar(null, _c6Fonte);   // relê: o que entrou passa para "já lançadas"
+      ccBuscar();
+      sincronizar(false);
     })
-    .withFailureHandler(err => { btn.disabled = false; c6Conta(); showToast(err && err.message || 'Erro ao lançar', 'err'); })
-    .lancarImportados(payload);
+    .withFailureHandler(err => {
+      document.querySelectorAll('#c6Res button').forEach(b => { b.disabled = false; });
+      showToast((err && err.message) || 'Erro ao gravar', 'err');
+    })
+    .conciliarAplicar(acoes);
+}
+function ccLigaObj(x, como) {
+  const a = { linha: x.linha, conferir: x.conferir, key: x.key };
+  if (como === 'n') a.n = x.nparc;
+  if (como === 'v') { a.valor = x.tot; if (x.linhaN !== x.nparc) a.n = x.nparc; }
+  return a;
+}
+function ccLigar(id, como) {
+  const x = ccItem(id); if (!x) return;
+  ccAplicar({ ligar: [ccLigaObj(x, como)] }, () => como === 'n' ? `#${x.linhaNum} corrigida para ${x.nparc > 1 ? x.nparc + 'x' : 'à vista'}` : como === 'v' ? `#${x.linhaNum} com o valor do C6` : 'Ligada');
+}
+function ccCorrigirTodas() {
+  const l = ccLista('parcelas');
+  ccAplicar({ ligar: l.map(x => ccLigaObj(x, 'n')) }, r => `${r.ligadas} corrigidas`);
+}
+/** "Não é essa": a compra do C6 vira compra nova (para lançar) */
+function ccNaoE(id) {
+  const x = ccItem(id); if (!x) return;
+  x.status = 'novo'; x.semRegra = false;
+  if (!x.desc) x.desc = x.estab.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
+  if (!x.cat) x.cat = (_cc.categorias || [])[0] || '';
+  if (!x.quem) x.quem = quemAparelho();
+  delete x.linha;
+  _ccGrupo = 'novo'; ccRender();
+}
+function ccLancar(ids) {
+  const l = ids.map(ccItem).filter(Boolean);
+  const vazio = l.find(x => !String(x.desc || '').trim());
+  if (vazio) { showToast('Falta a descrição de ' + vazio.estab, 'err'); const el = document.getElementById('ccn' + vazio.id); if (el) el.querySelector('.din').focus(); return; }
+  ccAplicar({ lancar: l.map(x => ({ data: x.data, desc: String(x.desc).trim(), cat: x.cat, ctx: x.ctx || 'Pessoal', quem: x.quem,
+                                   valor: x.tot, nparc: x.nparc, obs: x.estab, chave: x.key })) },
+            r => `${r.lancadas} ${r.lancadas === 1 ? 'lançada' : 'lançadas'}`);
+}
+function ccLancarTodas() { ccLancar(ccLista('novo').map(x => x.id)); }
+async function ccApagar(linha) {
+  const o = _cc.soApp.find(z => z.linha === linha); if (!o) return;
+  const ok = await pergunta('Apagar lançamento?', `#${o.num} ${o.desc} · ${brl(o.valor)} sai da planilha.`, 'Apagar', true);
+  if (ok) ccAplicar({ apagar: [{ linha: o.linha, conferir: o.conferir }] }, () => `#${o.num} apagada`);
+}
+async function ccApagarTodas() {
+  const l = ccLista('repetida');
+  const ok = await pergunta(`Apagar ${l.length} repetidas?`, l.map(o => `#${o.num} ${o.desc} (${brl(o.valor)})`).join(' · '), 'Apagar todas', true);
+  if (ok) ccAplicar({ apagar: l.map(o => ({ linha: o.linha, conferir: o.conferir })) }, r => `${r.apagadas} apagadas`);
+}
+function ccFixo(desc, linha, valor, btn) {
+  btn.disabled = true; btn.textContent = 'Atualizando…';
+  google.script.run
+    .withSuccessHandler(r => { showToast(`✓ ${r.desc}: ${brl(r.valor)} em ${r.meses} meses`, 'ok'); _dados.inicio = {}; _dados.painel = {}; ccBuscar(); })
+    .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Tentar de novo'; showToast(err.message || 'Erro', 'err'); })
+    .ajustarFixo(linha, _cc.yyyymm, valor);
+}
+
+/* ══ popups do sistema: pergunta e versões ═══════════════════
+   Nunca confirm()/alert(). Fecha clicando fora só se o clique começou
+   e terminou no fundo (arrastar uma seleção não fecha). */
+function dlgFundo(d, aoFechar) {
+  let ini = null;
+  d.onmousedown = e => { ini = e.target; };
+  d.onclick = e => { if (e.target === d && ini === d) aoFechar(); ini = null; };
+}
+function pergunta(titulo, texto, acao, perigo) {
+  return new Promise(res => {
+    const d = document.getElementById('dlgPerg');
+    d.querySelector('h3').textContent = titulo;
+    d.querySelector('p').textContent = texto;
+    const b = d.querySelector('.dlg-ok');
+    b.textContent = acao; b.className = 'bt dlg-ok ' + (perigo ? 'vermelho' : 'acc');
+    const fecha = v => { d.close(); res(v); };
+    b.onclick = () => fecha(true);
+    d.querySelector('.dlg-nao').onclick = () => fecha(false);
+    d.querySelector('.dlg-x').onclick = () => fecha(false);
+    d.oncancel = e => { e.preventDefault(); fecha(false); };
+    dlgFundo(d, () => fecha(false));
+    d.showModal();
+    d.querySelector('.dlg-nao').focus();
+  });
+}
+const VERSAO_PROJETO = 'V06.00';
+function versoesArquivos() {
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v9'], ['sw.js', 'v57']];
+}
+function abrirVersoes() {
+  const d = document.getElementById('dlgVer');
+  d.querySelector('h3').textContent = 'Projeto ' + VERSAO_PROJETO;
+  d.querySelector('.versoes').innerHTML = versoesArquivos().map(a => `<span>${esc(a[0])}</span><b>${esc(a[1])}</b>`).join('');
+  const fecha = () => d.close();
+  d.querySelector('.dlg-x').onclick = fecha;
+  d.querySelector('.dlg-nao').onclick = fecha;
+  dlgFundo(d, fecha);
+  d.showModal();
 }
 
 /* ══ COMPUTADOR ═══════════════════════════════════════════════
@@ -4959,7 +5169,7 @@ function lsVistaTabela(linhas) {
     const sub = [x.obs, x.forma !== princ && !x.vr ? x.forma : '', x.ctx && x.ctx !== 'Pessoal' ? 'para ' + x.ctx : ''].filter(Boolean).join(' · ');
     return `<tr class="lnk${x.vr ? ' vr' : ''}"${x.enviando ? ' style="opacity:.6"' : ''} onclick="lsAbrir('${escA(x.id)}')">
       <td class="mu nm">${esc(x.dataBR)}</td>
-      <td><div style="font-weight:700;color:var(--txt)">${esc(x.desc)}${pgChip(x, k)}${lsTags(x)}</div>${sub ? `<small>${esc(sub)}</small>` : ''}</td>
+      <td><div style="font-weight:700;color:var(--txt)">${esc(x.desc)}${pgChip(x, k)}${lsTags(x)}${x.c6 ? ' <span class="etq c6" title="Conciliada com o extrato do C6">✓ C6</span>' : ''}</div>${sub ? `<small>${esc(sub)}</small>` : ''}</td>
       <td>${x.enviando ? `<span class="gchip">${esc(x.grupo)}</span>` : lsSelGrupo(x)}</td>
       <td>${x.enviando ? esc(x.quem || '—') : lsSelQuem(x)}</td>
       <td class="mu">${esc(lsParcTxt(x, k))}</td>
@@ -5679,4 +5889,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html v59 -------- -->
+<!-- -------- index.html V06.00 -------- -->
