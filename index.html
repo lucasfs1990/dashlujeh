@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V06.00 -------- -->
+<!-- -------- index.html V06.01 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1643,7 +1643,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v60';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v61';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3482,25 +3482,38 @@ function ccLista(g) {
     .concat(_cc.itens.filter(x => x.status === 'fixo' && x.semRegra));
   return _cc.itens.filter(x => x.status === g);
 }
-function ccRender() {
-  const r = _cc;
-  document.getElementById('c6Colar').hidden = true;
-  c6Passos(3);
-  const falta = CC_GRUPOS.filter(g => g[0] !== 'ok' && g[0] !== 'estorno').reduce((s, g) => s + ccLista(g[0]).length, 0);
-  const titulo = r.modo === 'fatura' ? `Fatura que vence ${esc(r.venc)}` : `Extrato de ${esc(r.periodo.de)} a ${esc(r.periodo.ate)}`;
-  const fila = CC_GRUPOS.map((g, i) => {
+function ccFilaHtml() {
+  return CC_GRUPOS.map(g => {
     const n = ccLista(g[0]).length;
     if (!n && g[0] !== 'ok') return '';
     return (g[0] === 'ok' ? '<div class="cc-sep"></div>' : '') +
       `<button type="button" class="cc-g${g[0] === _ccGrupo ? ' on' : ''}" aria-pressed="${g[0] === _ccGrupo}" onclick="_ccGrupo='${g[0]}';ccRender()">
         <span>${g[1]}</span><b class="cc-n ${g[2]}">${n}</b></button>`;
   }).join('');
+}
+function ccStatusHtml() {
+  const r = _cc, falta = CC_GRUPOS.filter(g => g[0] !== 'ok' && g[0] !== 'estorno').reduce((s, g) => s + ccLista(g[0]).length, 0);
+  const env = _ccFila.length + (_ccEnviando ? 1 : 0);
+  return `${falta ? `${falta} ${falta > 1 ? 'pontos' : 'ponto'} para resolver` : 'Tudo conciliado'}${r.gravadas ? ` · ${r.gravadas} ${r.gravadas > 1 ? 'compras casaram' : 'compra casou'} sozinha${r.gravadas > 1 ? 's' : ''} agora` : ''}${env ? ` · <span class="spin"></span> gravando ${env} na planilha` : ''}`;
+}
+/** Só a lateral, os números e o resumo: o meio (onde se digita) fica como está */
+function ccLados() {
+  const f = document.getElementById('ccFila'), s = document.getElementById('ccStatus'), c = document.querySelector('#c6Res .cc-cas');
+  if (!f || !_cc) return;
+  f.innerHTML = ccFilaHtml(); s.innerHTML = ccStatusHtml();
+  if (c) c.outerHTML = ccCascata();
+}
+function ccRender() {
+  const r = _cc;
+  document.getElementById('c6Colar').hidden = true;
+  c6Passos(3);
+  const titulo = r.modo === 'fatura' ? `Fatura que vence ${esc(r.venc)}` : `Extrato de ${esc(r.periodo.de)} a ${esc(r.periodo.ate)}`;
   document.getElementById('c6Res').innerHTML = `
     <div class="cc-topo"><div><div class="cc-tt">${titulo}</div>
-      <div class="cx-s" style="font-size:13px">${falta ? `${falta} ${falta > 1 ? 'pontos' : 'ponto'} para resolver` : 'Tudo conciliado'}${r.gravadas ? ` · ${r.gravadas} ${r.gravadas > 1 ? 'compras casaram' : 'compra casou'} sozinha${r.gravadas > 1 ? 's' : ''} agora` : ''}</div></div>
+      <div class="cx-s" style="font-size:13px" id="ccStatus">${ccStatusHtml()}</div></div>
       <button type="button" class="bt" onclick="c6Colar()">Colar outro</button></div>
     <div class="cc">
-      <nav class="cx cc-fila" aria-label="Grupos">${fila}</nav>
+      <nav class="cx cc-fila" id="ccFila" aria-label="Grupos">${ccFilaHtml()}</nav>
       <section class="cc-meio" id="ccMeio">${ccMeio()}</section>
       ${ccCascata()}
     </div>`;
@@ -3592,20 +3605,64 @@ function ccCascata() {
 function ccItem(id) { return _cc.itens.find(x => x.id === id); }
 function ccSet(id, campo, v) { const x = ccItem(id); if (x) x[campo] = v; }
 /** Manda as decisões e confere de novo (a tela volta já atualizada) */
-function ccAplicar(acoes, msg) {
-  document.querySelectorAll('#c6Res button').forEach(b => { b.disabled = true; });
+/* Cada decisão some da tela na hora e vai para a planilha por trás, numa
+   fila (uma de cada vez, na ordem). A tela não volta nem se redesenha: no
+   fim só chega um aviso, e a lateral e o resumo se acertam sozinhos. */
+let _ccFila = [], _ccEnviando = false;
+function ccAplicar(acoes, msg, ids) {
+  (ids || []).forEach(id => { const x = ccItem(id); if (x) { x.status = 'ok'; x.auto = true; } });
+  // apagada: some da lista e as linhas de baixo sobem uma (as próximas decisões já vão com o número novo)
+  ((acoes.apagar || []).map(a => a.linha)).sort((a, b) => b - a).forEach(L => {
+    _cc.soApp = _cc.soApp.filter(o => o.linha !== L);
+    _cc.soApp.forEach(o => { if (o.linha > L) o.linha--; });
+    _cc.itens.forEach(x => { if (x.linha > L) x.linha--; });
+  });
+  document.getElementById('ccMeio').innerHTML = ccMeio();
+  _ccFila.push({ acoes, msg });
+  ccLados();
+  ccEnviar();
+}
+function ccEnviar() {
+  if (_ccEnviando || !_ccFila.length) return;
+  _ccEnviando = true;
+  const p = _ccFila.shift();
   google.script.run
     .withSuccessHandler(r => {
-      showToast('✓ ' + msg(r), 'ok');
+      _ccEnviando = false;
+      showToast('✓ ' + p.msg(r), 'ok');
       _dados.inicio = {}; _dados.painel = {}; _dados.lancs = null;
-      ccBuscar();
-      sincronizar(false);
+      if (_ccFila.length) { ccLados(); ccEnviar(); } else ccConfere(false);
     })
     .withFailureHandler(err => {
-      document.querySelectorAll('#c6Res button').forEach(b => { b.disabled = false; });
-      showToast((err && err.message) || 'Erro ao gravar', 'err');
+      _ccEnviando = false;
+      showToast('Não gravou: ' + ((err && err.message) || 'erro') + ' — a compra volta para a lista', 'err');
+      _ccFila = [];   // as próximas podiam depender desta: confere tudo de novo
+      ccConfere(true);
     })
-    .conciliarAplicar(acoes);
+    .conciliarAplicar(p.acoes);
+}
+/** Confere de novo por trás, sem mexer no meio da tela. Guarda o que foi digitado nas compras novas.
+    erro = true: algo não gravou, então o meio é redesenhado com o que a planilha tem. */
+function ccConfere(erro) {
+  ccLados();
+  google.script.run
+    .withSuccessHandler(r => {
+      if (_ccFila.length || _ccEnviando || !_cc) return;   // chegou decisão nova no meio: a próxima conferência resolve
+      const velho = {};
+      _cc.itens.forEach(x => { velho[x.id] = x; });
+      r.itens.forEach(x => {
+        const v = velho[x.id];
+        if (!v || x.status === 'ok') return;
+        if (v.status === 'novo') { x.status = 'novo'; x.semRegra = false; delete x.linha; }
+        ['desc', 'cat', 'quem', 'ctx'].forEach(k => { if (v[k] != null && v[k] !== '') x[k] = v[k]; });
+      });
+      _cc = r;
+      if (erro) document.getElementById('ccMeio').innerHTML = ccMeio();
+      ccLados();
+      sincronizar(false);
+    })
+    .withFailureHandler(() => ccLados())
+    .conciliarC6(_ccTexto);
 }
 function ccLigaObj(x, como) {
   const a = { linha: x.linha, conferir: x.conferir, key: x.key };
@@ -3615,11 +3672,11 @@ function ccLigaObj(x, como) {
 }
 function ccLigar(id, como) {
   const x = ccItem(id); if (!x) return;
-  ccAplicar({ ligar: [ccLigaObj(x, como)] }, () => como === 'n' ? `#${x.linhaNum} corrigida para ${x.nparc > 1 ? x.nparc + 'x' : 'à vista'}` : como === 'v' ? `#${x.linhaNum} com o valor do C6` : 'Ligada');
+  ccAplicar({ ligar: [ccLigaObj(x, como)] }, () => como === 'n' ? `#${x.linhaNum} corrigida para ${x.nparc > 1 ? x.nparc + 'x' : 'à vista'}` : como === 'v' ? `#${x.linhaNum} com o valor do C6` : 'Ligada', [id]);
 }
 function ccCorrigirTodas() {
   const l = ccLista('parcelas');
-  ccAplicar({ ligar: l.map(x => ccLigaObj(x, 'n')) }, r => `${r.ligadas} corrigidas`);
+  ccAplicar({ ligar: l.map(x => ccLigaObj(x, 'n')) }, r => `${r.ligadas} corrigidas`, l.map(x => x.id));
 }
 /** "Não é essa": a compra do C6 vira compra nova (para lançar) */
 function ccNaoE(id) {
@@ -3637,7 +3694,7 @@ function ccLancar(ids) {
   if (vazio) { showToast('Falta a descrição de ' + vazio.estab, 'err'); const el = document.getElementById('ccn' + vazio.id); if (el) el.querySelector('.din').focus(); return; }
   ccAplicar({ lancar: l.map(x => ({ data: x.data, desc: String(x.desc).trim(), cat: x.cat, ctx: x.ctx || 'Pessoal', quem: x.quem,
                                    valor: x.tot, nparc: x.nparc, obs: x.estab, chave: x.key })) },
-            r => `${r.lancadas} ${r.lancadas === 1 ? 'lançada' : 'lançadas'}`);
+            r => `${r.lancadas} ${r.lancadas === 1 ? 'lançada' : 'lançadas'}`, l.map(x => x.id));
 }
 function ccLancarTodas() { ccLancar(ccLista('novo').map(x => x.id)); }
 async function ccApagar(linha) {
@@ -3653,7 +3710,7 @@ async function ccApagarTodas() {
 function ccFixo(desc, linha, valor, btn) {
   btn.disabled = true; btn.textContent = 'Atualizando…';
   google.script.run
-    .withSuccessHandler(r => { showToast(`✓ ${r.desc}: ${brl(r.valor)} em ${r.meses} meses`, 'ok'); _dados.inicio = {}; _dados.painel = {}; ccBuscar(); })
+    .withSuccessHandler(r => { showToast(`✓ ${r.desc}: ${brl(r.valor)} em ${r.meses} meses`, 'ok'); _dados.inicio = {}; _dados.painel = {}; if (!_ccFila.length && !_ccEnviando) ccConfere(false); })
     .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Tentar de novo'; showToast(err.message || 'Erro', 'err'); })
     .ajustarFixo(linha, _cc.yyyymm, valor);
 }
@@ -3683,9 +3740,9 @@ function pergunta(titulo, texto, acao, perigo) {
     d.querySelector('.dlg-nao').focus();
   });
 }
-const VERSAO_PROJETO = 'V06.00';
+const VERSAO_PROJETO = 'V06.01';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v9'], ['sw.js', 'v57']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v9'], ['sw.js', 'v58']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -5889,4 +5946,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V06.00 -------- -->
+<!-- -------- index.html V06.01 -------- -->
