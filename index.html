@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.00 -------- -->
+<!-- -------- index.html V08.01 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1328,6 +1328,10 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 .pn-ls { background:var(--vidro); border:1px solid var(--acc); border-radius:16px; padding:12px 16px; max-height:340px; overflow:auto }
 .pn-ls h3 { display:flex; justify-content:space-between; gap:12px; font-size:13px; margin:12px 0 4px } .pn-ls h3:first-child { margin-top:0 }
 .pn-li { display:flex; gap:12px; font-size:13px; padding:6px 0; border-top:1px solid var(--bd) } .pn-li span:first-child { color:var(--mut); width:42px; flex-shrink:0 }
+.pn-ls h3 .num { font-weight:400; font-size:12px; color:var(--mut) } .kpi-s b { color:var(--txt); font-weight:600 }
+.pn-gr { border-top:1px solid var(--bd) } .pn-gr summary { display:flex; align-items:center; gap:10px; padding:9px 0; font-size:13px; cursor:pointer; list-style:none }
+.pn-gr summary::-webkit-details-marker { display:none } .pn-gr summary::before { content:'▸'; color:var(--mut); width:12px } .pn-gr[open] summary::before { content:'▾' }
+.pn-gr summary b { font-weight:600 } .pn-gr summary small { flex:1; color:var(--mut) } .pn-gr summary:hover b { color:var(--acc-tx) } .pn-gr .pn-li { padding-left:22px }
 .pn-li em { flex:1; min-width:0; font-style:normal } .pn-li small { color:var(--mut); margin-left:6px }
 .pl-data { margin:12px 20px 0; padding:10px 14px; border-radius:12px; background:var(--acc-soft); color:var(--acc-tx); font-size:13px; font-weight:700 }
 
@@ -1674,7 +1678,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v64';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v65';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3884,9 +3888,9 @@ function pergunta(titulo, texto, acao, perigo) {
     d.querySelector('.dlg-nao').focus();
   });
 }
-const VERSAO_PROJETO = 'V08.00';
+const VERSAO_PROJETO = 'V08.01';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v59']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v60']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -4944,13 +4948,6 @@ function carregarPainel(forcar) {
     .getPainel(_mes);
 }
 
-/** "de X previstos · falta Y · " — vazio quando já veio tudo ou o dado é antigo */
-function faltaTx(r, p) {
-  if (p == null) return '';
-  const f = p - (r || 0);
-  return Math.abs(f) < 0.01 ? 'tudo o previsto · ' : `de ${nbr(p)} previstos · falta ${nbr(f)} · `;
-}
-
 /* ── Estimativa do dia a dia: o que ainda vem até o ciclo do cartão principal fechar, pela
       faixa dos últimos ciclos fechados (o menor e o maior), sem reembolsos, loja, Célia e
       compras grandes. O ritmo do ciclo só avisa: no começo do ciclo ele erra demais. ── */
@@ -5018,11 +5015,25 @@ function pnMenor(f, de) {
 /** Abre e fecha a lista de um quadro do Painel (um por vez) */
 let _pnLista = '';
 function pnAbre(k) { _pnLista = _pnLista === k ? '' : k; if (_dados.painel[_mes]) pintarPainel(comFila(_dados.painel[_mes])); }
-/** Lista de movimentos do Fluxo em grupos: [[título, movimentos, mês]…], cada um com o total, que é o número do quadro */
-function pnListaHtml(grupos) {
+/** De onde sai cada movimento: é o que separa a lista do quadro "Saiu" */
+const PN_GRUPOS = [['Cartões', m => m.origem === 'fatura'], ['Contas fixas', m => m.origem === 'base'],
+  ['Consultas', m => m.origem === 'consulta'], ['Pix, boleto e débito', () => true]];
+const _pnGrAb = {};   // grupos que a pessoa abriu ou fechou: a tela se redesenha sozinha e não pode desfazer isso
+/** Lista de movimentos do Fluxo em partes: [[título, movimentos, mês, separar em grupos?]…] */
+function pnListaHtml(partes) {
   const linha = (m, mm) => `<div class="pn-li"><span>${dois(m.dia)}/${mm}</span><em>${esc(m.desc)}${m.previsto ? '<small>previsto</small>' : ''}</em><span class="num">${nbr(Math.abs(m.valor))}</span></div>`;
-  return `<div class="pn-ls">${grupos.filter(g => g[1].length).map(([t, ms, mm]) =>
-    `<h3><span>${esc(t)}</span><span class="num">${nbr(Math.abs(ms.reduce((s, m) => s + m.valor, 0)))}</span></h3>${ms.map(m => linha(m, mm)).join('')}`).join('') || '<div class="cx-s">Nada aqui.</div>'}</div>`;
+  const tot = ms => nbr(Math.abs(ms.reduce((s, m) => s + m.valor, 0)));
+  const grupos = (t, ms, mm) => {
+    const gs = PN_GRUPOS.map(g => [g[0], []]);
+    ms.forEach(m => gs[PN_GRUPOS.findIndex(g => g[1](m))][1].push(m));
+    const com = gs.filter(g => g[1].length);
+    return com.map(([nome, l]) => {
+      const k = t + '|' + nome, ab = k in _pnGrAb ? _pnGrAb[k] : com.length === 1;
+      return `<details class="pn-gr"${ab ? ' open' : ''} ontoggle="_pnGrAb['${k}'] = this.open"><summary><b>${esc(nome)}</b><small>${l.length} ${l.length === 1 ? 'item' : 'itens'}</small><span class="num">${tot(l)}</span></summary>${l.map(m => linha(m, mm)).join('')}</details>`;
+    }).join('');
+  };
+  return `<div class="pn-ls">${partes.filter(p => p[1].length).map(([t, ms, mm, sep]) =>
+    `<h3><span>${esc(t)}</span><span class="num">${tot(ms)}</span></h3>${sep ? grupos(t, ms, mm) : ms.map(m => linha(m, mm)).join('')}`).join('') || '<div class="cx-s">Nada aqui.</div>'}</div>`;
 }
 function pnMeses(d) {
   const cal = vividoDe(d.yyyymm), F = _dados.fluxo || {}, hj = new Date();
@@ -5035,8 +5046,10 @@ function pnMeses(d) {
   const n = comFila(n0), Mes = s => s.charAt(0).toUpperCase() + s.slice(1), r2 = v => Math.round(v * 100) / 100;
   const e0 = estDia(), e = e0 && e0.aberto === d.yyyymm ? e0 : null;
   const fim = n.corte >= 99, cor = v => v < 0 ? 'var(--danger)' : 'var(--ok)';
+  // subtexto com número: [texto, valor, cor?, resto?], uma linha para cada
+  const sub = ([tx, v, c, r]) => `<div>${esc(tx)}${v == null ? '' : ` <b class="num"${c ? ` style="color:${c}"` : ''}>${nbr(v)}</b>`}${r ? ' · ' + esc(r) : ''}</div>`;
   const kp = (t, v, s, c, cl, lista) => {
-    const dentro = `<div class="kpi-n">${esc(t)}</div><div class="kpi-v"${c ? ` style="color:${c}"` : ''}>${nbr(v)}</div><div class="kpi-s">${esc(s)}</div>`;
+    const dentro = `<div class="kpi-n">${esc(t)}</div><div class="kpi-v"${c ? ` style="color:${c}"` : ''}>${nbr(v)}</div><div class="kpi-s">${Array.isArray(s) ? s.map(sub).join('') : esc(s)}</div>`;
     return lista ? `<button type="button" class="kpi tq${_pnLista === lista ? ' on' : ''}" aria-expanded="${_pnLista === lista}" onclick="pnAbre('${lista}')">${dentro}</button>` : `<div class="kpi${cl || ''}">${dentro}</div>`;
   };
   // o que abre ao tocar nos quadros: os mesmos movimentos do Fluxo que somam cada número
@@ -5045,14 +5058,14 @@ function pnMeses(d) {
   const faltaE = ['Ainda vai entrar', movN.filter(m => ent(m) && !feito(m)), mmN];
   const listas = {
     nEnt: [['Entrou', movN.filter(m => ent(m) && feito(m)), mmN], faltaE],
-    nPag: [['Já pagou', movN.filter(m => sai(m) && feito(m)), mmN]],
-    nSai: [['Ainda vai sair', movN.filter(m => sai(m) && !feito(m)), mmN], faltaE],
+    nSai: [['Já saiu', movN.filter(m => sai(m) && feito(m)), mmN, true], ['Ainda vai sair', movN.filter(m => sai(m) && !feito(m)), mmN, true]],
     dEnt: [['Vai entrar', movD.filter(ent), mmD]],
     dFat: [['Faturas', movD.filter(m => m.origem === 'fatura'), mmD]],
     dCon: [['Contas e Pix', movD.filter(m => sai(m) && m.origem !== 'fatura'), mmD]]
   };
   const lista = ks => ks.indexOf(_pnLista) >= 0 ? pnListaHtml(listas[_pnLista]) : '';
-  const vaiSair = r2((n.saiuPrev || 0) - (n.saiu || 0)), vaiEntrar = r2((n.entrouPrev || 0) - (n.entrou || 0));
+  const falta = (prev, ja) => prev == null ? 0 : r2(prev - (ja || 0)), vaiSair = falta(n.saiuPrev, n.saiu), vaiEntrar = falta(n.entrouPrev, n.entrou);
+  const passa = n.fimMes < 0 ? 'cheque especial' : `passa para ${d.mesNome}`, fxN = n.fimMes < 0 ? ' fx-neg' : '';
 
   // as faturas do mês vivido: já paga, a pagar, ou ainda aberta (ainda dá para comprar nela)
   const fats = (n.cartoes || []).filter(c => (c.real ? c.real.total : c.prevista) > 0).map(c => {
@@ -5064,13 +5077,12 @@ function pnMeses(d) {
   // linha 1
   const l1 = `<section class="pn-bl"><h2>${esc(Mes(n.mesNome))} ${fim ? 'fechado' : 'agora'}</h2>
     <div class="kpis">
-      ${kp('Entrou', n.entrou || 0, faltaTx(n.entrou, n.entrouPrev) + 'salários, vale e extras', 'var(--ok)', '', 'nEnt')}
-      ${kp('Já pagou', n.saiu || 0, 'faturas, contas e Pix que já saíram', '', '', 'nPag')}
-      ${d.saldoHoje == null ? '' : kp('Saldo hoje', d.saldoHoje, `${d.hojeDia} · compare com o banco`, cor(d.saldoHoje))}
-      ${fim ? '' : kp('Ainda vai sair', vaiSair, vaiEntrar > 0.004 ? `e ainda entram ${nbr(vaiEntrar)}` : 'nada mais para entrar', '', '', 'nSai')}
-      ${kp(`${fim ? 'Fechou' : 'Fecha'} ${n.mesNome} em`, n.fimMes, n.fimMes < 0 ? 'negativo: cheque especial' : `passa para ${d.mesNome}`, cor(n.fimMes), n.fimMes < 0 ? ' fx-neg' : '')}
+      ${kp('Entrou', n.entrou || 0, [vaiEntrar > 0.004 ? ['ainda vai entrar', vaiEntrar] : ['nada mais para entrar']], 'var(--ok)', '', 'nEnt')}
+      ${kp('Saiu', n.saiu || 0, [vaiSair > 0.004 ? ['ainda vai sair', vaiSair] : ['nada mais para sair']], '', '', 'nSai')}
+      ${fim || d.saldoHoje == null ? kp(`${fim ? 'Fechou' : 'Fecha'} ${n.mesNome} em`, n.fimMes, passa, cor(n.fimMes), fxN)
+        : kp(`Saldo hoje · ${d.hojeDia}`, d.saldoHoje, [[`fecha ${n.mesNome} em`, n.fimMes, cor(n.fimMes), passa]], cor(d.saldoHoje), d.saldoHoje < 0 ? ' fx-neg' : '')}
     </div>
-    ${lista(['nEnt', 'nPag', 'nSai'])}
+    ${lista(['nEnt', 'nSai'])}
     ${fats ? `<div class="pn-fats">${fats}</div>` : ''}</section>`;
 
   // linha 2: só quando a fatura é paga em outro mês
@@ -6090,4 +6102,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.00 -------- -->
+<!-- -------- index.html V08.01 -------- -->
