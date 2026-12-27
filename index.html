@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.01 -------- -->
+<!-- -------- index.html V08.02 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1325,13 +1325,13 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 .pn-cabe { margin:10px 0 6px } .pn-cabe .kpi-v { font-size:30px }
 .kpi.tq { display:flex; flex-direction:column; justify-content:flex-start; text-align:left; font-family:var(--f-tx); color:var(--txt); width:100%; cursor:pointer } .kpi.tq:hover { border-color:var(--mut2) } .kpi.tq.on { border-color:var(--acc) }
 .kpi.tq .kpi-n::after { content:' ▾'; color:var(--mut) } .kpi.tq.on .kpi-n::after { content:' ▴' }
-.pn-ls { background:var(--vidro); border:1px solid var(--acc); border-radius:16px; padding:12px 16px; max-height:340px; overflow:auto }
+.pn-ls { background:var(--vidro); border:1px solid var(--acc); border-radius:16px; padding:12px 16px; max-height:max(340px,60vh); overflow:auto }
 .pn-ls h3 { display:flex; justify-content:space-between; gap:12px; font-size:13px; margin:12px 0 4px } .pn-ls h3:first-child { margin-top:0 }
 .pn-li { display:flex; gap:12px; font-size:13px; padding:6px 0; border-top:1px solid var(--bd) } .pn-li span:first-child { color:var(--mut); width:42px; flex-shrink:0 }
 .pn-ls h3 .num { font-weight:400; font-size:12px; color:var(--mut) } .kpi-s b { color:var(--txt); font-weight:600 }
 .pn-gr { border-top:1px solid var(--bd) } .pn-gr summary { display:flex; align-items:center; gap:10px; padding:9px 0; font-size:13px; cursor:pointer; list-style:none }
-.pn-gr summary::-webkit-details-marker { display:none } .pn-gr summary::before { content:'▸'; color:var(--mut); width:12px } .pn-gr[open] summary::before { content:'▾' }
-.pn-gr summary b { font-weight:600 } .pn-gr summary small { flex:1; color:var(--mut) } .pn-gr summary:hover b { color:var(--acc-tx) } .pn-gr .pn-li { padding-left:22px }
+.pn-gr summary::-webkit-details-marker { display:none } .pn-gr summary::before { content:'▸'; color:var(--mut); width:12px } .pn-gr[open] > summary::before { content:'▾' }
+.pn-gr summary b { font-weight:600 } .pn-gr summary small { flex:1; color:var(--mut) } .pn-gr summary:hover b { color:var(--acc-tx) } .pn-gd { padding-left:22px }
 .pn-li em { flex:1; min-width:0; font-style:normal } .pn-li small { color:var(--mut); margin-left:6px }
 .pl-data { margin:12px 20px 0; padding:10px 14px; border-radius:12px; background:var(--acc-soft); color:var(--acc-tx); font-size:13px; font-weight:700 }
 
@@ -1678,7 +1678,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v65';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v66';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3888,9 +3888,9 @@ function pergunta(titulo, texto, acao, perigo) {
     d.querySelector('.dlg-nao').focus();
   });
 }
-const VERSAO_PROJETO = 'V08.01';
+const VERSAO_PROJETO = 'V08.02';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v60']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v61']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -5019,21 +5019,52 @@ function pnAbre(k) { _pnLista = _pnLista === k ? '' : k; if (_dados.painel[_mes]
 const PN_GRUPOS = [['Cartões', m => m.origem === 'fatura'], ['Contas fixas', m => m.origem === 'base'],
   ['Consultas', m => m.origem === 'consulta'], ['Pix, boleto e débito', () => true]];
 const _pnGrAb = {};   // grupos que a pessoa abriu ou fechou: a tela se redesenha sozinha e não pode desfazer isso
-/** Lista de movimentos do Fluxo em partes: [[título, movimentos, mês, separar em grupos?]…] */
-function pnListaHtml(partes) {
-  const linha = (m, mm) => `<div class="pn-li"><span>${dois(m.dia)}/${mm}</span><em>${esc(m.desc)}${m.previsto ? '<small>previsto</small>' : ''}</em><span class="num">${nbr(Math.abs(m.valor))}</span></div>`;
-  const tot = ms => nbr(Math.abs(ms.reduce((s, m) => s + m.valor, 0)));
-  const grupos = (t, ms, mm) => {
-    const gs = PN_GRUPOS.map(g => [g[0], []]);
-    ms.forEach(m => gs[PN_GRUPOS.findIndex(g => g[1](m))][1].push(m));
-    const com = gs.filter(g => g[1].length);
+/** O que forma a fatura do cartão c que vence em ym: compras, parcelas do mês, contas fixas do cartão e
+    assinaturas, cada uma com o grupo. Se a fatura de verdade veio diferente, a diferença aparece no fim */
+function pnFatItens(c, ym) {
+  const idx = idxDe(ym), L = _dados.lancs, regras = (_dados.base || {}).regras || [], out = [];
+  L.forEach(x => {
+    if (x.vr || x.cartao !== c.nome || (x.n > 1 ? x.ci > idx || idx > x.ci + x.n - 1 : x.ci !== idx)) return;
+    out.push({ dt: x.dataBR.slice(0, 5), desc: x.desc, v: x.n > 1 ? x.valor / x.n : x.valor, tag: x.n > 1 ? `${idx - x.ci + 1}/${x.n}` : '', grupo: x.grupo, o: x.data });
+  });
+  (c.fixosLista || []).forEach(q => {
+    const r = q.linha && regras.find(y => y.linha === q.linha), a = q.assin && L.find(y => y.desc + ' (assinatura)' === q.desc);
+    out.push({ dt: 'fixa', desc: q.desc, v: q.valor, grupo: r ? r.grupo : q.assin ? (a ? grupoAssin(a) : 'Assinaturas') : 'Contas fixas', o: '' });
+  });
+  const dif = c.real ? c.real.total - out.reduce((s, x) => s + x.v, 0) : 0;
+  if (Math.abs(dif) >= 0.01) out.push({ dt: '', desc: `A fatura do ${c.nome} veio ${dif > 0 ? 'maior' : 'menor'} que os lançamentos`, v: dif, grupo: 'Diferença da fatura', o: '~', fim: true });
+  return out;
+}
+/** Lista de movimentos do Fluxo em partes: [[título, movimentos, mês, separar em grupos?]…].
+    Separada: tipo (Cartões, Contas fixas…) → grupo (Alimentação, Casa…) → itens */
+function pnListaHtml(partes, cartoes, ym) {
+  const soma = l => l.reduce((s, x) => s + x.v, 0);
+  const item = (m, mm) => ({ dt: `${dois(m.dia)}/${mm}`, desc: m.desc, v: m.tipo === 'entrada' ? m.valor : -m.valor, tag: m.previsto ? 'previsto' : '', grupo: m.grupo, o: '' });
+  const linha = x => `<div class="pn-li"><span>${esc(x.dt)}</span><em>${esc(x.desc)}${x.tag ? `<small>${esc(x.tag)}</small>` : ''}</em><span class="num">${nbr(x.v)}</span></div>`;
+  const abre = (k, padrao, nome, nota, v, dentro) => `<details class="pn-gr" data-k="${escA(k)}"${(k in _pnGrAb ? _pnGrAb[k] : padrao) ? ' open' : ''} ontoggle="_pnGrAb[this.dataset.k] = this.open"><summary><b>${esc(nome)}</b><small>${esc(nota)}</small><span class="num">${nbr(v)}</span></summary><div class="pn-gd">${dentro}</div></details>`;
+  const itens = n => `${n} ${n === 1 ? 'item' : 'itens'}`;
+  // um grupo só não precisa de mais um menu: mostra os itens direto
+  const porGrupo = (k, l) => {
+    const g = {};
+    l.forEach(x => { const nome = String(x.grupo || '').trim() || 'Sem grupo', c = semAc(nome).toLowerCase(); (g[c] = g[c] || { nome, l: [], fim: x.fim }).l.push(x); });
+    const gs = Object.values(g);
+    if (gs.length < 2) return l.map(linha).join('');
+    return gs.sort((a, b) => !!a.fim - !!b.fim || soma(b.l) - soma(a.l)).map(q => abre(k + '|' + q.nome, false, q.nome, itens(q.l.length), soma(q.l), q.l.map(linha).join(''))).join('');
+  };
+  const tipos = (t, ms, mm) => {
+    const com = PN_GRUPOS.map(g => [g[0], ms.filter(m => PN_GRUPOS.find(q => q[1](m)) === g)]).filter(g => g[1].length);
     return com.map(([nome, l]) => {
-      const k = t + '|' + nome, ab = k in _pnGrAb ? _pnGrAb[k] : com.length === 1;
-      return `<details class="pn-gr"${ab ? ' open' : ''} ontoggle="_pnGrAb['${k}'] = this.open"><summary><b>${esc(nome)}</b><small>${l.length} ${l.length === 1 ? 'item' : 'itens'}</small><span class="num">${tot(l)}</span></summary>${l.map(m => linha(m, mm)).join('')}</details>`;
+      const fat = l[0].origem === 'fatura', cs = fat && _dados.lancs ? l.map(m => (cartoes || []).find(c => c.nome === m.como)) : [];
+      const its = cs.length && cs.every(Boolean)
+        ? cs.reduce((a, c) => a.concat(pnFatItens(c, ym).map(x => cs.length > 1 && !x.fim ? Object.assign(x, { tag: [x.tag, c.nome].filter(Boolean).join(' · ') }) : x)), []).sort((a, b) => a.o < b.o ? -1 : a.o > b.o ? 1 : 0)
+        : l.map(m => item(m, mm));
+      return abre(t + '|' + nome, com.length === 1, nome, fat ? l.map(m => m.como).join(' + ') : itens(l.length), soma(l.map(m => item(m, mm))), porGrupo(t + '|' + nome, its));
     }).join('');
   };
-  return `<div class="pn-ls">${partes.filter(p => p[1].length).map(([t, ms, mm, sep]) =>
-    `<h3><span>${esc(t)}</span><span class="num">${tot(ms)}</span></h3>${sep ? grupos(t, ms, mm) : ms.map(m => linha(m, mm)).join('')}`).join('') || '<div class="cx-s">Nada aqui.</div>'}</div>`;
+  return `<div class="pn-ls">${partes.filter(p => p[1].length).map(([t, ms, mm, sep]) => {
+    const l = ms.map(m => item(m, mm));
+    return `<h3><span>${esc(t)}</span><span class="num">${nbr(soma(l))}</span></h3>${sep ? tipos(t, ms, mm) : l.map(linha).join('')}`;
+  }).join('') || '<div class="cx-s">Nada aqui.</div>'}</div>`;
 }
 function pnMeses(d) {
   const cal = vividoDe(d.yyyymm), F = _dados.fluxo || {}, hj = new Date();
@@ -5041,6 +5072,7 @@ function pnMeses(d) {
   if (!n0) pnBusca('i' + cal, 'getInicio', cal, x => { x._em = Date.now(); _dados.inicio[x.yyyymm] = x; });
   if (!fN) pnBusca('f' + cal, 'getFluxo', cal, x => { _dados.fluxo = _dados.fluxo || {}; _dados.fluxo[x.yyyymm] = x; });
   if (!fD) pnBusca('f' + d.yyyymm, 'getFluxo', d.yyyymm, x => { _dados.fluxo = _dados.fluxo || {}; _dados.fluxo[x.yyyymm] = x; });
+  if (!_dados.lancs && _pnLista === 'nSai') pnBusca('lancs', 'listarLancamentos', null, x => { _dados.lancs = x; });   // as compras de cada fatura
   if (!n0) return '<div class="esq" style="height:120px"></div>';
 
   const n = comFila(n0), Mes = s => s.charAt(0).toUpperCase() + s.slice(1), r2 = v => Math.round(v * 100) / 100;
@@ -5063,7 +5095,7 @@ function pnMeses(d) {
     dFat: [['Faturas', movD.filter(m => m.origem === 'fatura'), mmD]],
     dCon: [['Contas e Pix', movD.filter(m => sai(m) && m.origem !== 'fatura'), mmD]]
   };
-  const lista = ks => ks.indexOf(_pnLista) >= 0 ? pnListaHtml(listas[_pnLista]) : '';
+  const lista = ks => ks.indexOf(_pnLista) >= 0 ? pnListaHtml(listas[_pnLista], n.cartoes, cal) : '';
   const falta = (prev, ja) => prev == null ? 0 : r2(prev - (ja || 0)), vaiSair = falta(n.saiuPrev, n.saiu), vaiEntrar = falta(n.entrouPrev, n.entrou);
   const passa = n.fimMes < 0 ? 'cheque especial' : `passa para ${d.mesNome}`, fxN = n.fimMes < 0 ? ' fx-neg' : '';
 
@@ -6102,4 +6134,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.01 -------- -->
+<!-- -------- index.html V08.02 -------- -->
