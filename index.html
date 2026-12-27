@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.02 -------- -->
+<!-- -------- index.html V08.03 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1243,6 +1243,10 @@ body.pc .cs-nova { flex:0 0 380px; position:sticky; top:16px }
 .fx-barra { display:flex; height:10px } .fx-barra b { display:block; height:100%; background:var(--danger) }
 .fx-li { display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid var(--bd); font-size:13px }
 .fx-li .fx-ld { flex:1; min-width:0 } .fx-li small { color:var(--mut2) }
+.fx-rt { paint-order:stroke; stroke:var(--s1); stroke-width:3px; stroke-linejoin:round }
+.fx-leg { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px; font-size:12px; color:var(--mut) } .fx-leg span { display:inline-flex; align-items:center; gap:6px }
+.fx-leg i { width:10px; height:10px; border-radius:2px; flex-shrink:0 } .fx-leg i.l { width:18px; height:3px; background:var(--txt) } .fx-leg i.l.a { background:var(--acc) }
+.fx-leg i.f { width:18px; background:color-mix(in srgb, var(--mut) 35%, transparent) } .fx-leg i.e { background:var(--ok) } .fx-leg i.s { background:var(--danger) } .fx-leg i.p { opacity:.4 }
 .fx-pos { color:var(--ok) } .fx-neg-t { color:var(--danger) }
 .fx-env-p { display:flex; justify-content:space-between; align-items:baseline; padding:14px 18px; border-top:1px solid var(--bd); background:var(--ok-soft); color:var(--ok); font-weight:800 }
 .fx-env-p.neg { background:var(--danger-soft); color:var(--danger) }
@@ -1456,7 +1460,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <dialog class="dlg" id="dlgPerg" aria-labelledby="dlgPergT">
   <button type="button" class="dlg-x" aria-label="Fechar">×</button>
   <h3 id="dlgPergT"></h3><p></p>
-  <div class="dlg-ac"><button type="button" class="bt dlg-nao">Cancelar</button><button type="button" class="bt dlg-ok"></button></div>
+  <div class="dlg-ac"><button type="button" class="bt dlg-nao">Cancelar</button><button type="button" class="bt dlg-desc" hidden>Descartar</button><button type="button" class="bt dlg-ok"></button></div>
 </dialog>
 <dialog class="dlg" id="dlgVer" aria-labelledby="dlgVerT">
   <button type="button" class="dlg-x" aria-label="Fechar">×</button>
@@ -1498,7 +1502,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <!-- ══ LANÇAR ════════════════════════════════════════════════ -->
 <section class="tela" id="t-lancar">
   <header class="l-topo">
-    <button type="button" class="btn-ic" aria-label="Fechar" onclick="fecharLancar()"><i data-ic="x"></i></button>
+    <button type="button" class="btn-ic" aria-label="Fechar" onclick="lancarTentar()"><i data-ic="x"></i></button>
     <span class="l-tit">Novo gasto</span>
     <span style="width:44px"></span>
   </header>
@@ -1666,19 +1670,19 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 </div>
 
 <!-- ══ janela de editar um lançamento (computador) ══════════ -->
-<div class="pop" id="lsPop" hidden onclick="if(cliqueFora(event,this))lsFechar()">
+<div class="pop" id="lsPop" hidden onclick="if(cliqueFora(event,this))lsTentar()">
   <div class="pop-c" role="dialog" aria-modal="true" aria-labelledby="lpTit" id="lpCaixa"></div>
 </div>
 
 <!-- ══ janela de editar uma conta fixa / salário (computador) ══ -->
-<div class="pop" id="fxPop" hidden onclick="if(cliqueFora(event,this))fxFechar()">
+<div class="pop" id="fxPop" hidden onclick="if(cliqueFora(event,this))fxTentar()">
   <div class="pop-c" role="dialog" aria-modal="true" aria-labelledby="fxTit" id="fxCaixa"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v66';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v67';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -1929,12 +1933,10 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]')) { e.preventDefault(); e.target.click(); return; }
     if (e.key !== 'Escape') return;
-    if (_cm) cmFechar();
-    else if (_lsPop) lsFechar();
-    else if (_fxRegra) fxFechar();
-    else if (document.body.classList.contains('em-lancar')) fecharLancar();
+    if (document.querySelector('dialog[open]')) return;   // o próprio popup trata o Esc
+    const fecha = popTopo(); if (fecha) fecha();
   });
-  document.body.addEventListener('click', e => { if (ehPC() && cliqueFora(e, document.body) && document.body.classList.contains('em-lancar')) fecharLancar(); });
+  document.body.addEventListener('click', e => { if (ehPC() && cliqueFora(e, document.body) && document.body.classList.contains('em-lancar')) lancarTentar(); });
   document.getElementById('ajConexao').hidden = false;
   if (window.JL && JL.standalone) {
     document.getElementById('ajTrocar').hidden = false;
@@ -2020,15 +2022,16 @@ function repintar(forcar) {
 /* ══ navegação ═══════════════════════════════════════════════
    Celular: Casa, Lançar e Pendências (+ Ajustes). Computador: Painel,
    Lançamentos, Importar C6, Pendências, Plano e Configurações. */
-function ir(nome) {
+function ir(nome, peloVoltar) {
   if (ehPC()) nome = { casa: 'painel', recentes: 'lancs', ajustes: 'config' }[nome] || nome;
   else nome = { painel: 'casa', lancs: 'recentes', config: podeCfgCel() ? 'config' : 'ajustes', cartao: 'casa', plano: 'casa', fluxo: 'casa', fixos: 'casa' }[nome] || nome;
+  if (_tela === 'config' && nome !== 'config' && cfSuja()) return cfSair().then(ok => { if (ok) ir(nome, peloVoltar); });
   document.body.classList.remove('em-lancar');
   document.querySelectorAll('.tela').forEach(t => t.classList.toggle('on', t.id === 't-' + nome));
   if (_barra && ['casa', 'consultas', 'pend', 'ajustes'].indexOf(nome) >= 0) _barra.set(nome, true);
   document.querySelectorAll('.ps-b').forEach(b => b.classList.toggle('on', b.dataset.t === nome));
   _tela = nome;
-  marcaVoltar(nome);
+  histTela(nome, peloVoltar);
   window.scrollTo(0, 0);
   pintarBadge();
   pintarMesSide();
@@ -2344,32 +2347,59 @@ function cmAbrir(f) {
   _cm = Object.assign({ grupo: '', quem: '', cartao: '', ordem: LS.get('jl_cm_ordem', 'valor') }, f);
   document.getElementById('folhaCompras').hidden = false;
   document.body.classList.add('com-pop');
-  // no app instalado, o "voltar" do celular fecha a lista em vez de sair do app
-  if (window.JL && JL.standalone) try { history.pushState({ cm: 1 }, ''); } catch (e) { /* sem histórico */ }
   cmPintar();
   document.getElementById('cmCaixa').scrollTop = 0;
 }
-function cmFechar(peloVoltar) {
+function cmFechar() {
   if (!_cm) return;
   _cm = null;
   document.getElementById('folhaCompras').hidden = true;
   document.body.classList.remove('com-pop');
-  if (!peloVoltar && window.JL && JL.standalone && history.state && history.state.cm) try { history.back(); } catch (e) { /* sem histórico */ }
 }
-window.addEventListener('popstate', () => {
-  if (_cm) cmFechar(true);
-  else if (_tela === 'lancar') fecharLancar();
-  else if (_tela !== 'casa' && !ehPC()) ir('casa');
-});
-/** App instalado: fora da Casa, o "voltar" do celular volta para ela em vez de sair do app */
-function marcaVoltar(nome) {
-  if (!(window.JL && JL.standalone) || ehPC()) return;
-  const marcado = history.state && history.state.t;
+/* ── Voltar do navegador e do celular: anda entre as telas. Cada troca de tela é um passo no histórico
+      ({t: tela, i: posição}). Com popup aberto, o voltar fecha o popup (passando pela pergunta de salvar)
+      e a tela fica; na primeira tela avisa antes de sair. ── */
+let _hI = 0, _hPula = 0, _hCom = false;
+const comHist = () => !!(window.JL && JL.standalone);
+function histTela(nome, troca) {
+  if (!comHist()) return;
   try {
-    if (nome !== 'casa' && !marcado) history.pushState({ t: 1 }, '');
-    else if (nome === 'casa' && marcado) history.back();
+    const s = history.state, i = (s && s.i) || 0;
+    if (!_hCom || troca) history.replaceState({ t: nome, i }, '');
+    else if (!s || s.t !== nome) history.pushState({ t: nome, i: i + 1 }, '');
+    _hCom = true; _hI = history.state.i;
   } catch (e) { /* sem histórico */ }
 }
+/** O que está aberto por cima da tela: devolve como fechar, ou null */
+function popTopo() {
+  const d = document.querySelector('dialog[open]');
+  if (d) return () => d.querySelector('.dlg-x').click();
+  if (!document.getElementById('folhaMes').hidden) return fecharMeses;
+  if (_cm) return cmFechar;
+  if (_lsPop) return lsTentar;
+  if (_fxRegra) return fxTentar;
+  if (document.body.classList.contains('em-lancar')) return lancarTentar;
+  return null;
+}
+// no primeiro passo do histórico o voltar sairia do app com o popup aberto: o primeiro toque cria um passo a mais
+document.addEventListener('click', () => {
+  if (!comHist() || !_hCom || !history.state || history.state.i !== 0) return;
+  try { history.pushState({ t: history.state.t, i: 1 }, ''); _hI = 1; } catch (e) { /* sem histórico */ }
+}, true);
+window.addEventListener('popstate', e => {
+  if (_hPula) { _hPula--; return; }
+  const s = e.state;
+  if (!_hCom || !s || s.t == null) return;
+  const passo = s.i - _hI, fecha = popTopo(), suja = !fecha && _tela === 'config' && s.t !== 'config' && cfSuja();
+  if (passo && (fecha || suja)) {   // desfaz o passo: a tela continua a mesma
+    _hPula++; history.go(-passo);
+    if (fecha) fecha(); else cfSair().then(ok => { if (ok) history.go(passo); });
+    return;
+  }
+  _hI = s.i;
+  if (s.t !== _tela) ir(s.t, true);
+  else if (!s.i) showToast('Volte mais uma vez para sair do app', '');
+});
 function cmSet(k, v) {
   _cm[k] = v;
   if (k === 'ordem') LS.set('jl_cm_ordem', v);
@@ -2544,12 +2574,15 @@ function abrirLancar() {
   document.querySelectorAll('.tela').forEach(t => t.classList.toggle('on', t.id === 't-lancar' || (ehPC() && t.id === 't-' + _antesLancar)));
   document.body.classList.add('em-lancar');
   _tela = 'lancar';
-  marcaVoltar('lancar');
   if (!ehPC()) window.scrollTo(0, 0);
   pintarLancar();
   if (ehPC()) setTimeout(() => document.getElementById('lValor').focus(), 60);   // no celular, sem teclado subindo sozinho
 }
 function fecharLancar() { ir(_antesLancar || 'casa'); }
+function lancarTentar() {
+  const sujo = _l.foto || ['lValor', 'lDesc', 'lObs'].some(id => document.getElementById(id).value.trim());
+  fecharComCuidado(sujo, () => document.getElementById('btnLSalvar').click(), fecharLancar);
+}
 
 function pintarLancar() {
   const todas = _cfg.categorias.slice();
@@ -3871,7 +3904,8 @@ function dlgFundo(d, aoFechar) {
   d.onmousedown = e => { ini = e.target; };
   d.onclick = e => { if (e.target === d && ini === d) aoFechar(); ini = null; };
 }
-function pergunta(titulo, texto, acao, perigo) {
+/** Com descarta, o Cancelar vira "Continuar editando" e aparece o Descartar (devolve 'descartar') */
+function pergunta(titulo, texto, acao, perigo, descarta) {
   return new Promise(res => {
     const d = document.getElementById('dlgPerg');
     d.querySelector('h3').textContent = titulo;
@@ -3881,6 +3915,8 @@ function pergunta(titulo, texto, acao, perigo) {
     const fecha = v => { d.close(); res(v); };
     b.onclick = () => fecha(true);
     d.querySelector('.dlg-nao').onclick = () => fecha(false);
+    d.querySelector('.dlg-nao').textContent = descarta ? 'Continuar editando' : 'Cancelar';
+    const ds = d.querySelector('.dlg-desc'); ds.hidden = !descarta; ds.onclick = () => fecha('descartar');
     d.querySelector('.dlg-x').onclick = () => fecha(false);
     d.oncancel = e => { e.preventDefault(); fecha(false); };
     dlgFundo(d, () => fecha(false));
@@ -3888,9 +3924,15 @@ function pergunta(titulo, texto, acao, perigo) {
     d.querySelector('.dlg-nao').focus();
   });
 }
-const VERSAO_PROJETO = 'V08.02';
+/** Fecha um popup de edição; com algo não salvo, pergunta antes */
+function fecharComCuidado(sujo, salvar, fechar) {
+  if (!sujo) return fechar();
+  pergunta('Salvar as alterações?', 'Você mudou alguma coisa e ainda não salvou.', 'Salvar', false, true)
+    .then(r => { if (r === 'descartar') fechar(); else if (r) salvar(); });
+}
+const VERSAO_PROJETO = 'V08.03';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v61']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v62']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -4229,6 +4271,33 @@ function carregarBase() {
 function fxMes(k) { _mes = ymMais(_mes, k); carregarFluxo(); pintarMesSide(); }
 function fxAba(a) { _fxAba = a; carregarFluxo(); }
 
+/* ── O previsto do Fluxo: a mesma conta da Projeção do Plano. O que está lançado não tem as compras que
+      ainda vão acontecer; sem elas os meses de longe só juntam salário. Cada ciclo do cartão principal pesa
+      no vencimento da fatura: dia a dia + parcelas novas (que se somam às dos ciclos anteriores). ── */
+let _fxPrev = true, _fxMod = null;
+function fxPrevDe(M, ym, dia, q) {
+  const s = plPremissas(M, q), n = idxDe(ym) - idxDe(M.aberto);
+  let tot = 0;
+  for (let j = 0; j <= n; j++) {
+    if (j === n && Math.min(vencDe(ym, M.c).getDate(), new Date(Math.floor(ym / 100), ym % 100, 0).getDate()) > dia) break;
+    tot += j ? s.dia : Math.max(0, M.rAv.med + s.dia - M.av.med);
+    for (let k = 0; k <= j; k++) if (j - k < M.nMed) tot += k ? s.pnov : Math.max(0, M.rPa.med + s.pnov - M.pa.med);
+    tot += s.extra || 0;
+  }
+  return tot;
+}
+/** O mês com o gasto previsto dentro: o dia 1 já desconta os ciclos de antes, e a fatura leva o que ainda vem */
+function fxComPrev(d) {
+  const M = _fxMod;
+  if (!M || !_fxPrev) return d;
+  const antes = fxPrevDe(M, d.yyyymm, 0, 'med'), v = fxPrevDe(M, d.yyyymm, 99, 'med') - antes;
+  if (antes + v < 0.5) return d;
+  const dia = Math.min(vencDe(d.yyyymm, M.c).getDate(), d.dias);
+  return Object.assign({}, d, { saldoIni: d.saldoIni - antes, prevAntes: antes, prevMes: v,
+    movs: d.movs.concat(v < 0.5 ? [] : [{ dia, desc: 'Compras que ainda devem vir', valor: -v, tipo: 'saida', origem: 'previsao', como: 'cartão', previsto: true }]).sort((a, b) => a.dia - b.dia) });
+}
+function fxVerPrev(v) { _fxPrev = v; const d = (_dados.fluxo || {})[mesCal()]; if (d) pintarFluxo(d); }
+
 /** Saldo dia a dia, totais, cheque especial e envelopes */
 function fxCalc(d) {
   const dias = [];
@@ -4262,14 +4331,16 @@ function fxCalc(d) {
 function pintarFluxo(d) {
   const host = document.getElementById('fxConteudo');
   if (!d) return;
-  const rot = rotMes(d.yyyymm), nomeMes = d.mesNome;
+  const rot = rotMes(d.yyyymm), nomeMes = d.mesNome, M = plModelo();
+  _fxMod = M && M.fechados.length ? M : null;   // sem ciclo fechado não há costume para prever
+  const dp = fxComPrev(d);
   const cab = `<header class="pch">
       <div><h1>Fluxo do mês</h1><div class="pch-s">o dinheiro nas contas, dia a dia: quando entra salário, quando sai cada conta e cada fatura</div></div>
       <div class="pch-d">
         <div class="mseg"><button type="button" class="${_fxAba === 'fluxo' ? 'on' : ''}" onclick="fxAba('fluxo')">Fluxo</button><button type="button" class="${_fxAba === 'contas' ? 'on' : ''}" onclick="fxAba('contas')">Contas fixas e salários</button></div>
         <div class="mseg"><button type="button" aria-label="Mês anterior" onclick="fxMes(-1)">‹</button><button type="button" class="on" style="min-width:110px;text-transform:capitalize">${esc(nomeMes)} ${d.ano}</button><button type="button" aria-label="Próximo mês" onclick="fxMes(1)">›</button></div>
       </div></header>`;
-  host.innerHTML = cab + (_fxAba === 'contas' ? fxContas(d) : fxPainel(d, fxCalc(d), rot));
+  host.innerHTML = cab + (_fxAba === 'contas' ? fxContas(d) : fxPainel(dp, fxCalc(dp), rot));
   if (_fxAba === 'fluxo') fxVizinhos(d.yyyymm);
 }
 
@@ -4283,9 +4354,9 @@ function fxPainel(d, c, rot) {
     : `<button type="button" class="link" onclick="_fxConf=true;pintarFluxo(_dados.fluxo[${d.yyyymm}])">conferir saldo</button>`;
   const negTx = c.neg ? `${c.neg} ${c.neg > 1 ? 'dias' : 'dia'} no vermelho, a partir do dia ${c.primeiroNeg}` : 'a conta fica positiva o mês todo';
   const kpis = `<section class="kpis">
-    ${kp('Saldo no dia 1', brl(d.saldoIni), esc(de), '', conf)}
+    ${kp('Saldo no dia 1', brl(d.saldoIni), esc(de + (d.prevAntes > 0.5 ? ` · já tirando ${brl(d.prevAntes)} de compras previstas até lá` : '')), '', conf)}
     ${kp('Entra no mês', brl(c.entra), 'salário, vale e extras', 'fx-ent')}
-    ${kp('Sai no mês', brl(c.sai), 'faturas, contas, Pix e consultas')}
+    ${kp('Sai no mês', brl(c.sai), d.prevMes > 0.5 ? `${brl(c.sai - d.prevMes)} lançado + ${brl(d.prevMes)} previsto` : 'faturas, contas, Pix e consultas')}
     ${kp('Cheque especial', c.neg ? brl(c.pior) : 'não usa', esc(negTx), c.neg ? 'fx-neg' : '')}
     ${kp('Fim do mês', brl(c.fim), c.neg ? `≈ ${brl(c.juros)} de juros (${String(d.taxa).replace('.', ',')}% a.m.)` : 'sem juros', c.fim < 0 ? 'fx-neg' : 'fx-ent')}
   </section>`;
@@ -4319,7 +4390,7 @@ function fxPainel(d, c, rot) {
     + `<details class="cx fx-ag"><summary><b>Dia a dia</b><span class="cx-s">${d.movs.length} movimentos${corte > 0 && corte < 99 ? ' · apagado = ainda não caiu' : ''}</span></summary>
         <div class="tb-box"><table class="tb" style="min-width:640px"><thead><tr><th>Dia</th><th>O quê</th><th>Como</th><th class="r">Valor</th><th class="r">Saldo no fim do dia</th></tr></thead><tbody>${agenda}</tbody></table></div></details>`;
 }
-/* ── gráfico do Fluxo: em cima o saldo, embaixo o que entra (verde) e sai (vermelho) a cada dia.
+/* ── gráfico do Fluxo: a linha do saldo e, na mesma escala, o que entra (verde) e sai (vermelho) a cada dia.
       Mostra 10 dias do mês anterior e 10 do seguinte, apagados, com o mês escolhido no meio. ── */
 const FX_VIZ = 10, _fxViz = {};
 /** Busca por trás os meses vizinhos (para as pontas do gráfico) e pinta de novo quando chegam */
@@ -4336,12 +4407,13 @@ function fxVizinhos(ym) {
 }
 /** Os dias do gráfico: [{ym, d, abre, saldo, movs, ent, sai, noMes}] */
 function fxJanela(d, c) {
-  const F = _dados.fluxo || {}, ant = F[ymMais(d.yyyymm, -1)], dep = F[ymMais(d.yyyymm, 1)], L = [];
+  const F = _dados.fluxo || {}, viz = k => { const f = F[ymMais(d.yyyymm, k)]; return f && fxComPrev(f); }, ant = viz(-1), dep = viz(1), L = [];
   const fatia = (f, cc, de, ate) => { for (let k = Math.max(1, de); k <= ate; k++) {
     const x = cc.dias[k - 1];
     L.push({ ym: f.yyyymm, d: k, abre: k === 1 ? f.saldoIni : cc.dias[k - 2].saldo, saldo: x.saldo, movs: x.movs, noMes: f.yyyymm === d.yyyymm,
              ent: x.movs.filter(m => m.tipo === 'entrada').reduce((a, m) => a + m.valor, 0),
-             sai: -x.movs.filter(m => m.tipo === 'saida').reduce((a, m) => a + m.valor, 0) });
+             sai: -x.movs.filter(m => m.tipo === 'saida').reduce((a, m) => a + m.valor, 0),
+             prev: -x.movs.filter(m => m.origem === 'previsao').reduce((a, m) => a + m.valor, 0) });
   } };
   if (ant) fatia(ant, fxCalc(ant), ant.dias - FX_VIZ + 1, ant.dias);
   fatia(d, c, 1, d.dias);
@@ -4349,81 +4421,92 @@ function fxJanela(d, c) {
   return L;
 }
 let _fxG = null;
+/** Curva suave que passa por todos os pontos sem inventar pico nem buraco entre eles (cúbica monotônica) */
+function fxCurva(P) {
+  const n = P.length, m = [], dl = [];
+  for (let i = 0; i < n - 1; i++) dl.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0]));
+  for (let i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : dl[i - 1] * dl[i] <= 0 ? 0 : 2 * dl[i - 1] * dl[i] / (dl[i - 1] + dl[i]));
+  let p = '';
+  for (let i = 0; i < n - 1; i++) {
+    const h = (P[i + 1][0] - P[i][0]) / 3;
+    p += ` C${(P[i][0] + h).toFixed(1)} ${(P[i][1] + m[i] * h).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)} ${(P[i + 1][1] - m[i + 1] * h).toFixed(1)} ${P[i + 1][0].toFixed(1)} ${P[i + 1][1].toFixed(1)}`;
+  }
+  return p;
+}
 function fxGrafico(d, c) {
   const L = fxJanela(d, c), n = L.length, W = 1000, H = 346, PL = 52, PR = 10, CW = (W - PL - PR) / n, X = i => +(PL + i * CW).toFixed(1);
-  const t0 = 36, t1 = 196, b0 = 214, b1 = 298, ly = 338;   // datas abaixo dos rótulos das saídas grandes
-  const i0 = L.findIndex(x => x.noMes), i1 = i0 + d.dias - 1;
-  // sombra: o saldo com o dia a dia estimado, que pesa quando cada fatura vence
-  const est = estDia();
-  L.forEach(x => { x.eMin = est ? estExtra(est, x.ym, x.d, 'min') : 0; x.eMax = est ? estExtra(est, x.ym, x.d, 'max') : 0; });
-  // escala do saldo com 4 a 5 valores redondos
-  const vals = L.flatMap(x => [x.abre, x.saldo, x.saldo - x.eMax]);
+  const t0 = 42, t1 = 304, ly = 334, i0 = L.findIndex(x => x.noMes), i1 = i0 + d.dias - 1;
+  // a faixa: o mesmo saldo se cada ciclo sair como o mais barato (hi) ou como o mais caro (lo)
+  const M = _fxPrev ? _fxMod : null;
+  L.forEach(x => { const q = k => M ? fxPrevDe(M, x.ym, x.d, k) : 0, med = q('med'); x.hi = x.saldo + med - q('min'); x.lo = x.saldo + med - q('max'); });
+  const temFaixa = L.some(x => x.hi - x.lo > 0.5);
+  // escala única, com 4 a 5 valores redondos
+  const vals = L.flatMap(x => [x.abre, x.saldo, x.hi, x.lo, x.ent, -x.sai]);
   let mn = Math.min(0, ...vals), mx = Math.max(0, ...vals);
-  const pad = (mx - mn) * 0.08 || 1; mn -= pad; mx += pad;
+  const pad = (mx - mn) * 0.07 || 1; if (mn < 0) mn -= pad; mx += pad;
   const Y = v => +(t0 + (mx - v) / (mx - mn) * (t1 - t0)).toFixed(1), y0 = Y(0);
   const alvoY = (mx - mn) / 4, pot = Math.pow(10, Math.floor(Math.log10(alvoY))), fr = alvoY / pot;
   const passo = (fr <= 1 ? 1 : fr <= 2 ? 2 : fr <= 5 ? 5 : 10) * pot, ticks = [];
   for (let i = Math.ceil(mn / passo); i * passo <= mx; i++) ticks.push(i * passo);
   const fmtY = v => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(Math.abs(v) % 1000 ? 1 : 0).replace('.', ',') + 'k' : Math.round(Math.abs(v)));
-  let p = `M${X(0)} ${Y(L[0].abre)}`;
-  L.forEach((x, i) => { p += ` V${Y(x.saldo)} H${X(i + 1)}`; });
-  const iS = L.findIndex(x => x.eMax > 0);
-  const sombra = iS < 0 ? '' : (() => {
-    const degraus = q => L.map((x, i) => i < iS ? '' : ` V${Y(x.saldo - x[q])} H${X(i + 1)}`).join('');
-    const volta = L.map((x, i) => i < iS ? '' : ` H${X(i + 1)} V${Y(x.saldo - x.eMin)}`).reverse().join('');
-    const base = `M${X(iS)} ${Y(L[iS].saldo)}${degraus('eMax')}`;
-    return `<path d="${base}${volta} H${X(iS)} Z" fill="var(--mut)" fill-opacity=".22"/><path d="${base}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  })();
-  // barras do dia: entra para cima, sai para baixo; rótulo só nos grandes, sem encostar no vizinho
-  const mid = (b0 + b1) / 2, mxMov = Math.max(1, ...L.map(x => Math.max(x.ent, x.sai))), B = v => v / mxMov * ((b1 - b0) / 2 - 2);
+  // a linha: o saldo no fim de cada dia
+  const pts = f => [[X(0), Y(L[0].abre)]].concat(L.map((x, i) => [X(i) + CW / 2, Y(f(x))]), [[X(n), Y(f(L[n - 1]))]]);
+  const ps = pts(x => x.saldo), p = `M${ps[0][0]} ${ps[0][1]}${fxCurva(ps)}`;
+  const ph = pts(x => x.hi), pl = pts(x => x.lo).reverse(), volta = pl.map(q => [-q[0], q[1]]);
+  const faixa = !temFaixa ? '' : `<path d="M${ph[0][0]} ${ph[0][1]}${fxCurva(ph)} L${pl[0][0]} ${pl[0][1]}${fxCurva(volta).replace(/(C| )-(\d+\.\d) /g, '$1$2 ')} Z" fill="var(--mut)" fill-opacity=".2"/>`;
+  // entra e sai na mesma escala da linha, a partir do zero: entra sobe, sai desce
   let ultE = -9, ultS = -9;
-  const barras = L.map((x, i) => {
-    let h = '';
-    if (x.ent) h += `<rect fill="var(--ok)" x="${X(i) + 1.5}" y="${mid - B(x.ent)}" width="${Math.max(1, CW - 3)}" height="${Math.max(1.5, B(x.ent))}" rx="2"/>`;
-    if (x.sai) h += `<rect fill="var(--danger)" x="${X(i) + 1.5}" y="${mid}" width="${Math.max(1, CW - 3)}" height="${Math.max(1.5, B(x.sai))}" rx="2"/>`;
-    if (x.ent >= 1000 && i - ultE >= 3) { h += `<text class="fx-tx" style="fill:var(--ok)" x="${X(i) + CW / 2}" y="${mid - B(x.ent) - 5}" text-anchor="middle">+${k1(x.ent)}</text>`; ultE = i; }
-    if (x.sai >= 1500 && i - ultS >= 3) { h += `<text class="fx-tx" style="fill:var(--danger)" x="${X(i) + CW / 2}" y="${mid + Math.max(1.5, B(x.sai)) + 13}" text-anchor="middle">−${k1(x.sai)}</text>`; ultS = i; }
-    return h;
+  const rot = [], barras = L.map((x, i) => {
+    const real = x.sai - x.prev, w = Math.max(2, Math.min(CW - 4, 14)), xc = X(i) + CW / 2, op = x.noMes ? '' : ' opacity=".4"';
+    const b = (a, z, cor, claro) => `<rect x="${(xc - w / 2).toFixed(1)}" y="${Y(a)}" width="${w.toFixed(1)}" height="${Math.max(1.5, Y(z) - Y(a)).toFixed(1)}" rx="1.5" fill="var(${cor})" fill-opacity="${claro ? '.4' : '.85'}"/>`;
+    if (x.ent >= 1000 && (i - ultE >= 3 || (x.noMes && !L[ultE].noMes))) { rot.push(`<text class="fx-tx fx-rt" style="fill:var(--ok)"${op} x="${xc}" y="${Y(x.ent) - 6}" text-anchor="middle">+${k1(x.ent)}</text>`); ultE = i; }
+    if (x.sai >= 1500 && i - ultS >= 3) { rot.push(`<text class="fx-tx fx-rt" style="fill:var(--danger)"${op} x="${xc}" y="${Y(-x.sai) + 14}" text-anchor="middle">−${k1(x.sai)}</text>`); ultS = i; }
+    return (x.ent ? b(x.ent, 0, '--ok') : '') + (real > 0.004 ? b(0, -real, '--danger') : '') + (x.prev ? b(-real, -x.sai, '--danger', true) : '');
   }).join('');
   // eixo de baixo: 1/11, 5/11, 10/11… (o dia 1 em destaque)
   const datas = L.map((x, i) => [1, 5, 10, 15, 20, 25].indexOf(x.d) < 0 ? '' :
     `<text class="fx-tx${x.d === 1 ? ' forte' : ''}" x="${X(i) + CW / 2}" y="${ly}" text-anchor="middle">${x.d}/${x.ym % 100}</text>`).join('');
   // fora do mês: apagado; nome de cada mês em cima
   const nomeDe = ym => MES_MIN[ym % 100 - 1];
-  const fora = (i0 > 0 ? `<rect class="fx-fora" x="${X(0)}" y="${t0 - 14}" width="${X(i0) - X(0)}" height="${b1 - t0 + 16}"/>
+  const fora = (i0 > 0 ? `<rect class="fx-fora" x="${X(0)}" y="22" width="${X(i0) - X(0)}" height="${t1 - 20}"/>
       <text class="fx-tx" x="${(X(0) + X(i0)) / 2}" y="14" text-anchor="middle">${nomeDe(L[0].ym)}</text>` : '')
-    + (i1 < n - 1 ? `<rect class="fx-fora" x="${X(i1 + 1)}" y="${t0 - 14}" width="${X(n) - X(i1 + 1)}" height="${b1 - t0 + 16}"/>
+    + (i1 < n - 1 ? `<rect class="fx-fora" x="${X(i1 + 1)}" y="22" width="${X(n) - X(i1 + 1)}" height="${t1 - 20}"/>
       <text class="fx-tx" x="${(X(i1 + 1) + X(n)) / 2}" y="14" text-anchor="middle">${nomeDe(L[n - 1].ym)}</text>` : '')
-    + [i0, i1 + 1].filter(i => i > 0 && i < n).map(i => `<line x1="${X(i)}" x2="${X(i)}" y1="${t0 - 14}" y2="${b1 + 2}" stroke="var(--bd)"/>`).join('')
+    + [i0, i1 + 1].filter(i => i > 0 && i < n).map(i => `<line x1="${X(i)}" x2="${X(i)}" y1="22" y2="${t1 + 2}" stroke="var(--bd)"/>`).join('')
     + `<text class="fx-mes" x="${(X(i0) + X(i1 + 1)) / 2}" y="14" text-anchor="middle">${esc(d.mesNome)}</text>`;
-  const hj = new Date(), ih = L.findIndex(x => x.ym === ymDe(hj) && x.d === hj.getDate());
-  const hoje = ih < 0 ? '' : `<line x1="${X(ih) + CW / 2}" x2="${X(ih) + CW / 2}" y1="${t0 - 14}" y2="${b1}" stroke="var(--acc)" stroke-dasharray="2 3"/>
-      <text class="fx-tx" style="fill:var(--acc-tx)" x="${X(ih) + CW / 2 + 4}" y="${t0 - 4}">hoje</text>`;
+  const hj = new Date(), ih = L.findIndex(x => x.ym === ymDe(hj) && x.d === hj.getDate()), xh = ih < 0 ? 0 : X(ih) + CW / 2;
+  const hoje = ih < 0 ? '' : `<line x1="${xh}" x2="${xh}" y1="22" y2="${t1}" stroke="var(--acc)" stroke-dasharray="2 3"/>
+      <text class="fx-tx" style="fill:var(--acc-tx)" x="${xh + 4}" y="32">hoje</text>`;
+  // branco = já aconteceu; âmbar = daqui para a frente
+  const corta = ih >= 0 ? xh : L[n - 1].ym < ymDe(hj) ? W : 0;
   const repouso = ih >= 0 ? ih : i0;   // sem o mouse, o painel mostra hoje (ou o dia 1, em outro mês)
   _fxG = { L, W, PL, CW, ys: L.map(x => Y(x.saldo)), hoje: ih, repouso, i: repouso };
-  const ini = L[0], fim = L[n - 1];
+  const temPrev = L.some(x => x.prev);
+  const lg = (cl, tx) => `<span><i class="${cl}"></i>${tx}</span>`;
+  const leg = [corta > 0 ? lg('l', 'já aconteceu') : '', corta < W ? lg('l a', M ? 'saldo provável: o que está lançado menos as compras que ainda devem vir' : 'só o que está lançado, sem as compras que ainda vão acontecer') : '',
+    temFaixa ? lg('f', 'se todo ciclo sair como o mais barato (em cima) ou como o mais caro (embaixo)') : '', lg('e', 'entra no dia'), lg('s', 'sai no dia'), temPrev ? lg('s p', 'compras previstas, na fatura') : ''].join('');
   return `<section class="cx"><div class="cx-h"><h2>Saldo ao longo de ${esc(d.mesNome)}</h2>
-      <span class="cx-s">${ini.d}/${ini.ym % 100} a ${fim.d}/${fim.ym % 100} · os meses vizinhos ficam apagados · vermelho = cheque especial${iS < 0 ? '' : ' · sombra = com o dia a dia estimado'}</span></div>
+      ${_fxMod ? `<div class="mseg"><button type="button" class="${_fxPrev ? 'on' : ''}" aria-pressed="${_fxPrev}" onclick="fxVerPrev(true)">Com o previsto</button><button type="button" class="${_fxPrev ? '' : 'on'}" aria-pressed="${!_fxPrev}" onclick="fxVerPrev(false)">Só o lançado</button></div>` : ''}</div>
     <div class="fx-tip" id="fxTip" aria-live="polite">${fxDiaHtml(repouso)}</div>
-    <div class="fx-graf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo das contas dia a dia e o que entra e sai em cada dia" onpointermove="fxGrafMove(event)" onpointerleave="fxGrafSai()">
-      <defs><clipPath id="fxAb"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath><clipPath id="fxAc"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath></defs>
+    <div class="fx-graf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo das contas dia a dia, com o que entra e sai em cada dia" onpointermove="fxGrafMove(event)" onpointerleave="fxGrafSai()">
+      <defs><clipPath id="fxAb"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath><clipPath id="fxAc"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath>
+        <clipPath id="fxJa"><rect x="0" y="0" width="${corta}" height="${H}"/></clipPath><clipPath id="fxVem"><rect x="${corta}" y="0" width="${W}" height="${H}"/></clipPath></defs>
       ${ticks.map(v => `<line x1="${PL}" x2="${W - PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)"/><text class="fx-tx" x="${PL - 8}" y="${Y(v) + 4}" text-anchor="end">${fmtY(v)}</text>`).join('')}
       <path d="${p} V${y0} H${X(0)} Z" fill="var(--danger)" fill-opacity=".25" clip-path="url(#fxAb)"/>
-      <path d="${p} V${y0} H${X(0)} Z" fill="var(--acc)" fill-opacity=".1" clip-path="url(#fxAc)"/>
-      <line x1="${PL}" x2="${W - PR}" y1="${y0}" y2="${y0}" stroke="var(--mut2)" stroke-dasharray="4 4"/>
-      ${sombra}<path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
-      <line x1="${PL}" x2="${W - PR}" y1="${mid}" y2="${mid}" stroke="var(--bd)"/>
-      <text class="fx-tx" x="${PL - 8}" y="${mid - 8}" text-anchor="end">entra</text><text class="fx-tx" x="${PL - 8}" y="${mid + 16}" text-anchor="end">sai</text>
-      ${barras}${fora}${hoje}${datas}
+      <path d="${p} V${y0} H${X(0)} Z" fill="var(--acc)" fill-opacity=".07" clip-path="url(#fxAc)"/>
+      <line x1="${PL}" x2="${W - PR}" y1="${y0}" y2="${y0}" stroke="var(--mut2)"/>
+      ${faixa}${barras}
+      <path d="${p}" fill="none" stroke="var(--txt)" stroke-width="2.5" clip-path="url(#fxJa)"/><path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.5" clip-path="url(#fxVem)"/>
+      ${fora}${rot.join('')}${hoje}${datas}
       <circle id="fxPt" r="5" fill="var(--acc)" stroke="var(--s1)" stroke-width="3" cx="${PL + (repouso + 0.5) * CW}" cy="${_fxG.ys[repouso]}"/>
-    </svg></div></section>`;
+    </svg></div><div class="fx-leg">${leg}</div></section>`;
 }
 /** O conteúdo do painel do dia: data, saldo e os movimentos (cabem 9) */
 function fxDiaHtml(i) {
   const g = _fxG, x = g.L[i], dt = new Date(Math.floor(x.ym / 100), x.ym % 100 - 1, x.d), n = x.movs.length;
   const movs = x.movs.slice(0, n > 9 ? 8 : 9).map(m => `<div class="fx-tl"><span title="${escA(m.desc)}">${esc(m.desc)}</span><span class="nm${m.valor > 0 ? ' fx-pos' : ' fx-neg-t'}">${m.valor > 0 ? '+' : '−'}${nbr(Math.abs(m.valor))}</span></div>`).join('')
     + (n > 9 ? `<div class="fx-tl"><span>+ ${n - 8} movimentos</span></div>` : '');
-  return `<div class="fx-tip-d"><small>${i === g.hoje ? 'hoje · ' : ''}${SEM_LONGO[dt.getDay()]}, ${x.d}/${x.ym % 100}</small><b class="${x.saldo < 0 ? 'fx-neg-t' : ''}">${brl(x.saldo)}</b>${x.eMax > 0 ? `<small>com o dia a dia: ${nbr(x.saldo - x.eMax)} a ${nbr(x.saldo - x.eMin)}</small>` : ''}</div>
+  return `<div class="fx-tip-d"><small>${i === g.hoje ? 'hoje · ' : ''}${SEM_LONGO[dt.getDay()]}, ${x.d}/${x.ym % 100}</small><b class="${x.saldo < 0 ? 'fx-neg-t' : ''}">${brl(x.saldo)}</b>${x.hi - x.lo > 0.5 ? `<small>entre ${nbr(x.lo)} e ${nbr(x.hi)}</small>` : ''}</div>
     <div class="fx-tip-l">${movs || '<div class="fx-tl"><span>sem movimento neste dia</span></div>'}</div>`;
 }
 /** Leva a bolinha ao dia i e atualiza o painel */
@@ -4500,7 +4583,7 @@ function fxPop() {
   document.getElementById('fxCaixa').innerHTML = `
     <div class="lp-top"><div style="flex:1"><div class="lp-tit" id="fxTit">${novo ? (R.avulsa ? 'Entrada avulsa' : f.tipo === 'Entrada' ? 'Nova entrada fixa' : 'Nova conta fixa') : 'Editar ' + esc(R.r.item)}</div>
       <div class="cx-s">${novo ? 'vai para a aba BASE' : 'linha ' + R.linha + ' da BASE · vale ' + (R.r.data ? 'só em ' + R.r.data.split('-').reverse().join('/') : rotMes(R.r.desde) + ' → ' + rotMes(R.r.ate))}</div></div>
-      <button type="button" class="bt lp-sq" aria-label="Fechar" onclick="fxFechar()">${ic('x', 18)}</button></div>
+      <button type="button" class="bt lp-sq" aria-label="Fechar" onclick="fxTentar()">${ic('x', 18)}</button></div>
     <div class="lp-2">
       <div style="grid-column:1/-1"><label for="frItem">O quê</label><input id="frItem" value="${escA(f.item)}" autocomplete="off" placeholder="Ex.: Condomínio, Salário Lucas, Retirada da loja"/></div>
       <div><div class="l-rot">Tipo</div>${seg([['Saída', 'Sai da conta'], ['Entrada', 'Entra na conta']], f.tipo, 'tipo')}</div>
@@ -4518,10 +4601,16 @@ function fxPop() {
     <div class="lp-pe">
       ${novo ? '' : `<button type="button" class="lp-x" onclick="fxExcluir()">${R.r.data || R.modo === 'tudo' || (R.modo === 'daqui' && R.r.desde >= cal) ? 'Excluir' : R.modo === 'mes' ? 'Tirar só de ' + rm : 'Encerrar em ' + rotMes(ymMais(cal, -1))}</button>`}
       <span style="flex:1"></span>
-      <button type="button" class="bt" onclick="fxFechar()">Cancelar</button>
+      <button type="button" class="bt" onclick="fxTentar()">Cancelar</button>
       <button type="button" class="bt acc" id="frSalvar" onclick="fxSalvar()">Salvar</button></div>`;
+  if (!R.ini) { fxLer(); R.ini = JSON.stringify(R.f); }   // para saber se algo mudou ao fechar
   document.getElementById('fxPop').hidden = false;
   document.body.classList.add('com-pop');
+}
+function fxTentar() {
+  if (!_fxRegra) return;
+  fxLer();
+  fecharComCuidado(JSON.stringify(_fxRegra.f) !== _fxRegra.ini, fxSalvar, fxFechar);
 }
 function fxFechar() { _fxRegra = null; document.getElementById('fxPop').hidden = true; document.body.classList.remove('com-pop'); }
 function fxDepois(b) {
@@ -4984,17 +5073,6 @@ function estDia() {
   }
   return { aberto, ciclos: ciclos.length, ciclo, resto, ritmo };
 }
-/** Quanto a estimativa já tirou da conta até este dia: cada fatura pesa no vencimento dela */
-function estExtra(e, ym, dia, q) {
-  const c = _cfg.cartoes[0];
-  let s = 0;
-  for (let m = e.aberto; m <= ym; m = ymMais(m, 1)) {
-    const v = vencDe(m, c), y = ymDe(v);
-    if (y < ym || (y === ym && v.getDate() <= dia)) s += m === e.aberto ? e.resto[q] : e.ciclo[q];
-  }
-  return s;
-}
-
 /* ── Painel: o quanto ainda cabe no cartão e as duas linhas.
       Linha 1 = o mês vivido na conta corrente (calendário: novembro).
       Linha 2 = o mês em que a fatura aberta é paga (dezembro).
@@ -5613,7 +5691,13 @@ function lsAbrir(id) {
   document.getElementById('lsPop').hidden = false;
   document.body.classList.add('com-pop');
   pintarPop();
+  lpLer(); _lsPop.ini = JSON.stringify(_lsPop.f);   // para saber se algo mudou ao fechar
   setTimeout(() => { const e = document.getElementById('lpDesc'); if (e) e.focus(); }, 40);
+}
+function lsTentar() {
+  if (!_lsPop) return;
+  lpLer();
+  fecharComCuidado(JSON.stringify(_lsPop.f) !== _lsPop.ini, () => lsSalvarPop(), lsFechar);
 }
 function lsFechar() { _lsPop = null; document.getElementById('lsPop').hidden = true; document.body.classList.remove('com-pop'); }
 /** Guarda o que foi digitado antes de pintar de novo */
@@ -5644,7 +5728,7 @@ function pintarPop() {
         <div class="cx-s">${pos >= 0 ? `${pos + 1} de ${_lsVisiveis.length} · ` : ''}linha ${x.linha} da ${x.aba ? 'aba VR' : 'LANÇAMENTOS'}</div></div>
       <button type="button" class="bt lp-sq" aria-label="Anterior" data-tip="Anterior (salva antes)" onclick="lsPopIr(-1)" ${pos < 0 ? 'disabled' : ''}>‹</button>
       <button type="button" class="bt lp-sq" aria-label="Próximo" data-tip="Próximo (salva antes)" onclick="lsPopIr(1)" ${pos < 0 ? 'disabled' : ''}>›</button>
-      <button type="button" class="bt lp-sq" aria-label="Fechar" onclick="lsFechar()">${ic('x', 18)}</button>
+      <button type="button" class="bt lp-sq" aria-label="Fechar" onclick="lsTentar()">${ic('x', 18)}</button>
     </div>
     <div class="l-valor"><label for="lpValor">Valor${f.n > 1 ? ' total' : ''}</label>
       <div class="l-valor-in"><span>R$</span><input id="lpValor" inputmode="decimal" value="${escA(f.valor)}" autocomplete="off" style="width:${Math.max(4, String(f.valor).length + 1)}ch" oninput="this.style.width=Math.max(4,this.value.length+1)+'ch'"/></div>
@@ -5677,7 +5761,7 @@ function pintarPop() {
     <div class="lp-pe">
       <button type="button" class="lp-x" onclick="lsExcluir()">Excluir lançamento</button>
       <span style="flex:1"></span>
-      <button type="button" class="bt" onclick="lsFechar()">Cancelar</button>
+      <button type="button" class="bt" onclick="lsTentar()">Cancelar</button>
       <button type="button" class="bt acc" id="lpSalvar" onclick="lsSalvarPop()">Salvar</button>
     </div>`;
 }
@@ -5747,6 +5831,17 @@ function carregarConfig(forcar) {
     .withSuccessHandler(c => { _dados.config = c; dadosGravar(); _cf = JSON.parse(JSON.stringify(c)); if (_tela === 'config') pintarConfig(); })
     .withFailureHandler(err => { if (!_cf) document.getElementById('cfConteudo').innerHTML = `<div class="alert alert-crit"><span class="alert-icon">${ic('info', 18)}</span><span>${esc((err && err.message) || 'Erro ao carregar')}</span></div>`; })
     .getConfig();
+}
+/** Tem algo mudado nas Configurações que ainda não foi salvo? */
+function cfSuja() {
+  const g = _dados.config, s = c => JSON.stringify([c.cartoes, c.pessoas, c.grupos, c.apelidos]);
+  if (!_cf || !g) return false;
+  return s(_cf) !== s(g) || [...document.querySelectorAll('#cfConteudo input[id^=cfVr], #cfConteudo #cfTx, #cfConteudo input[id^=cfSb], #cfConteudo #cfTP')].some(e => e.value !== e.defaultValue);
+}
+/** Sair das Configurações sem salvar: só com a pessoa confirmando */
+function cfSair() {
+  return pergunta('Sair sem salvar?', 'Há mudanças nas Configurações que ainda não foram salvas. Para guardar, volte e toque em Salvar na parte que você mudou.', 'Sair sem salvar', true)
+    .then(ok => { if (ok) { _cf = JSON.parse(JSON.stringify(_dados.config)); pintarConfig(); } return ok; });
 }
 function cfIr(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function pintarConfig() {
@@ -6134,4 +6229,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.02 -------- -->
+<!-- -------- index.html V08.03 -------- -->
