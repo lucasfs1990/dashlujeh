@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.03 -------- -->
+<!-- -------- index.html V08.04 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1349,6 +1349,27 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
   body:not(.pc) .nav { max-width:480px; margin:0 auto; border-left:1px solid var(--bd); border-right:1px solid var(--bd) }
   body:not(.pc) .barra-salvar { max-width:480px; margin:0 auto }
 }
+
+/* ── Histórico: contas nas linhas, meses nas colunas ── */
+.hs { max-height:calc(100vh - 150px); overflow:auto; border-radius:16px; border:1px solid var(--bd); background:var(--s1); overscroll-behavior-x:contain }
+.ht { border-collapse:separate; border-spacing:0; font-size:13px; width:100% }
+.ht th, .ht td { height:38px; padding:0; text-align:right; white-space:nowrap; border-bottom:1px solid var(--bd) }
+.ht thead th { position:sticky; top:0; z-index:2; background:var(--s1); color:var(--mut); font-weight:800 }
+.ht thead th.on button { color:var(--acc-tx) } .ht thead small { display:block; font-size:12px; font-weight:600; color:var(--mut2); line-height:1.1 }
+.ht th:first-child, .ht td:first-child { position:sticky; left:0; z-index:1; background:var(--s1); text-align:left; font-weight:700; min-width:190px; max-width:240px; padding:0 12px; overflow:hidden; text-overflow:ellipsis; border-right:1px solid var(--bd) }
+.ht thead th:first-child { z-index:3 }
+.ht button { display:block; width:100%; min-height:37px; padding:0 12px; border:0; background:none; font:inherit; color:inherit; text-align:right }
+.ht td button:hover { box-shadow:inset 0 0 0 1px var(--acc) } .ht button:focus-visible { outline:2px solid var(--acc-tx); outline-offset:-2px }
+.ht td { font-family:var(--f-num); font-weight:600; letter-spacing:-.3px } .ht td:first-child { font-family:var(--f-tx); letter-spacing:0 }
+.ht .vz { color:var(--mut2); padding:0 12px }
+.ht tr.g td { background:var(--s2); color:var(--acc-tx); font-weight:800 } .ht tr.g .vz, .ht tr.t .vz { color:var(--mut2) }
+.ht tr.t td { background:var(--s2); font-weight:800 } .ht tr.t1 td { border-top:2px solid var(--acc) } .ht tr:last-child td { border-bottom:0 }
+.ht .fut { opacity:.7 }
+.hs-leg { font-size:13px; color:var(--mut) }
+.hs-cel { display:none } body:not(.pc) .hs-cel { display:flex }
+body:not(.pc) #t-hist .pcw { padding:16px 0 0; gap:12px } body:not(.pc) #t-hist .pch, body:not(.pc) #t-hist .hs-leg { padding:0 20px } body:not(.pc) #t-hist .pch > div:first-child { display:flex; gap:12px; align-items:center }
+body:not(.pc) .hs { max-height:calc(100vh - 290px); border-radius:0; border-left:0; border-right:0 }
+body:not(.pc) .ht th:first-child, body:not(.pc) .ht td:first-child { min-width:132px; max-width:132px; white-space:normal; line-height:1.15 } body:not(.pc) .ht button, body:not(.pc) .ht .vz { padding-left:9px; padding-right:9px }
 </style>
 </head>
 <body>
@@ -1361,6 +1382,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
       <div class="hoje" id="cHoje"></div>
     </div>
     <div class="topo-d">
+      <button type="button" class="btn-ic" aria-label="Histórico" onclick="ir('hist')"><i data-ic="grade"></i></button>
       <button type="button" class="btn-ic bt-sinc" aria-label="Atualizar" onclick="sincronizar(true)"><i data-ic="refresh"></i></button>
       <button type="button" class="pill" onclick="abrirMeses()"><span id="cMes">—</span><i data-ic="chevD" data-s="14"></i></button>
     </div>
@@ -1376,6 +1398,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <aside class="pc-side" aria-label="Menu">
   <div class="ps-marca"><span class="ps-logo"><svg viewBox="0 0 512 512" width="36" height="36" aria-hidden="true"><defs><linearGradient id="psOuro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC95C"/><stop offset="1" stop-color="#E39A1E"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#111113"/><g transform="translate(256 272) scale(.86) translate(-256 -228)"><rect x="104" y="170" width="304" height="216" rx="40" fill="url(#psOuro)"/><path d="M104 214h304" stroke="#111113" stroke-opacity=".25" stroke-width="10"/><rect x="300" y="250" width="108" height="72" rx="20" fill="#111113"/><circle cx="342" cy="286" r="14" fill="#F2B33D"/><path d="M150 140 L224 96 L280 124 L362 74" fill="none" stroke="#F2B33D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M332 70h34v34" fill="none" stroke="#F2B33D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>Jeh &amp; Luh</div>
   <button type="button" class="ps-b" data-t="painel" onclick="ir('painel')"><i data-ic="casa" data-s="19"></i><span>Painel</span></button>
+  <button type="button" class="ps-b" data-t="hist" onclick="ir('hist')"><i data-ic="grade" data-s="19"></i><span>Histórico</span></button>
   <button type="button" class="ps-b" data-t="lancs" onclick="ir('lancs')"><i data-ic="recibo" data-s="19"></i><span>Lançamentos</span></button>
   <button type="button" class="ps-b" data-t="fluxo" onclick="ir('fluxo')"><i data-ic="dinheiro" data-s="19"></i><span>Fluxo do mês</span></button>
   <button type="button" class="ps-b" data-t="fixos" onclick="ir('fixos')"><i data-ic="cartao" data-s="19"></i><span>Contas fixas</span></button>
@@ -1471,6 +1494,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <!-- ══ COMPUTADOR: Fluxo do mês ══════════════════════════════ -->
 <section class="tela pc-only" id="t-fluxo"><div class="pcw" id="fxConteudo"><div class="esq" style="height:190px"></div></div></section>
 <section class="tela pc-only" id="t-fixos"><div class="pcw" id="fcConteudo"><div class="esq" style="height:190px"></div></div></section>
+<section class="tela" id="t-hist"><div class="pcw" id="hsConteudo"><div class="esq" style="height:190px"></div></div></section>
 
 <!-- ══ CONSULTAS (celular: guardar; computador: acompanhar o reembolso) ═ -->
 <section class="tela" id="t-consultas">
@@ -1682,7 +1706,7 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v67';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v68';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -2016,6 +2040,7 @@ function repintar(forcar) {
   else if (_tela === 'consultas') pintarConsultas();
   else if (_tela === 'fluxo') carregarFluxo(forcar);
   else if (_tela === 'fixos') carregarFixos(forcar);
+  else if (_tela === 'hist') carregarHist(forcar);
   else if (_tela === 'plano') entrarPlano();
 }
 
@@ -2046,6 +2071,7 @@ function ir(nome, peloVoltar) {
   if (nome === 'consultas') carregarConsultas();
   if (nome === 'fluxo') carregarFluxo();
   if (nome === 'fixos') carregarFixos();
+  if (nome === 'hist') carregarHist();
   if (nome === 'cartao' && !_cc) c6Abertas();
 }
 function modoPC() {
@@ -2438,6 +2464,7 @@ function cmPintar() {
   const host = document.getElementById('cmCaixa'), f = _cm, d = _dados.inicio[_mes] || {};
   const fechar = `<button type="button" class="btn-ic" aria-label="Fechar" onclick="cmFechar()">${ic('x', 18)}</button>`;
   if (f.fixos) return cmFixos(host, fechar, d);
+  if (f.hist) return hsItens(host, fechar);
   const todas = cmLinhas();
   if (!todas) {
     host.innerHTML = `<div class="cm-top"><div class="cm-h"><div style="flex:1"><div class="cm-tit" id="cmTit">Compras do mês</div>
@@ -3930,9 +3957,9 @@ function fecharComCuidado(sujo, salvar, fechar) {
   pergunta('Salvar as alterações?', 'Você mudou alguma coisa e ainda não salvou.', 'Salvar', false, true)
     .then(r => { if (r === 'descartar') fechar(); else if (r) salvar(); });
 }
-const VERSAO_PROJETO = 'V08.03';
+const VERSAO_PROJETO = 'V08.04';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v62']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v63']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -4833,6 +4860,115 @@ function fcIconeEscolher(item, nome) {
   const p = {}; p[chave] = nome;
   google.script.run.withSuccessHandler(c => { _dados.config = c; dadosGravar(); if (_tela === 'fixos') pintarFixos(); })
     .withFailureHandler(err => showToast((err && err.message) || 'Não consegui guardar o ícone', 'err')).salvarConfig('prefs', p);
+}
+
+/* ══ HISTÓRICO ═══════════════════════════════════════════════
+   Todas as contas nas linhas e os meses nas colunas. Não pede nada novo
+   ao servidor: junta os LANÇAMENTOS, a BASE e as consultas que o app já
+   tem. A coluna é o mês vivido, como no Painel: as contas fixas do mês e
+   as compras do ciclo do cartão que fecha nele. */
+let _hsFut = false, _hsCel = {}, _hsMed = {};
+function carregarHist(forcar) {
+  const volta = k => x => { _dados[k] = x; dadosGravar(); if (_tela === 'hist') pintarHist(); };
+  const falha = err => { if (_tela === 'hist') showToast((err && err.message) || 'Não consegui carregar o histórico', 'err'); };
+  if (!_sincronizando || forcar) {
+    if (!_dados.lancs || forcar) google.script.run.withSuccessHandler(volta('lancs')).withFailureHandler(falha).listarLancamentos();
+    if (!_dados.base || forcar) google.script.run.withSuccessHandler(volta('base')).withFailureHandler(falha).listarBase();
+  }
+  pintarHist();
+}
+function hsFut(v) { _hsFut = v; const h = document.getElementById('hsRola'); if (h) h.dataset.novo = '1'; pintarHist(); }
+/** {meses, secoes, entrou, vr}: cada linha guarda, por mês, os itens que somam o valor */
+function hsDados() {
+  const B = _dados.base.regras;
+  const aberto = mesInicial(), usados = B.filter(r => r.tipo === 'Saída').map(r => r.desde), L = lancsComFila();
+  // começa no primeiro mês com contas fixas; sem a BASE, na primeira compra
+  const ini = usados.length ? Math.min(...usados) : Math.min(...L.map(x => vividoDe(ymMais(200012, x.ci - idxDe(200012)))), vividoDe(aberto));
+  const meses = [];
+  for (let ym = ymMais(aberto, -24), fim = ymMais(aberto, _hsFut ? 6 : 0); ym <= fim; ym = ymMais(ym, 1))
+    if (vividoDe(ym) >= ini) meses.push({ ym, viv: vividoDe(ym), aberto: ym === aberto, fut: ym > aberto, parcial: isoDe(fechamentoDe(ym, _cfg.cartoes[0])) < EST_DE });
+  const sec = {}, entrou = [], vr = [];
+  const poe = (g, n, j, it, tipo) => {
+    const kg = tipo + semAc(g).toLowerCase(), s = sec[kg] = sec[kg] || { g, tipo, l: {} }, kl = semAc(n).trim().toLowerCase();
+    const q = s.l[kl] = s.l[kl] || { n: String(n).trim(), i: meses.map(() => []) };
+    q.i[j].push(it);
+  };
+  const serie = (Object.values(_dados.painel || {}).find(p => p && p.serieFatura) || {}).serieFatura || [];
+  meses.forEach((m, j) => {
+    const idx = idxDe(m.ym);
+    entrou[j] = []; vr[j] = [];
+    B.filter(r => r.valor && fxAtiva(r, m.viv)).forEach(r => {
+      const d = r.data ? +r.data.slice(8) : r.dia, it = { n: r.item, v: r.valor, m: `dia ${dois(d)} · ${r.como || '—'}`, ic: icFixo(r) };
+      if (r.tipo === 'Entrada') entrou[j].push(it); else poe(String(r.grupo || '').trim() || 'Sem grupo', r.item, j, it, 'f');
+    });
+    // assinatura que veio parcelada já é conta fixa (e renova sozinha): não entra de novo nas compras
+    L.filter(x => ehAssin(x) && x.n > 1 && idx >= x.ci).forEach(x => poe(grupoAssin(x), x.desc, j, { n: x.desc, v: x.valor / x.n, m: `assinatura · ${x.forma}`, ic: icFixo({ item: x.desc, grupo: grupoAssin(x) }) }, 'f'));
+    cmLinhas(m.ym).forEach(({ x, noMes, k }) => {
+      if (ehAssin(x) && x.n > 1) return;
+      const it = { n: x.desc, v: noMes, m: [x.dataBR, x.quem, x.forma].filter(Boolean).join(' · '), p: k ? `${k}/${x.n}` : '', ic: icCat(x.grupo) };
+      if (x.vr) vr[j].push(it); else poe('Compras', x.grupo, j, it, 'c');
+    });
+    (_dados.consultas || []).forEach(c => {
+      if (c.data && c.data.slice(0, 7) === `${Math.floor(m.viv / 100)}-${dois(m.viv % 100)}`) poe('Compras', 'Consultas', j, { n: c.desc, v: c.valor, m: [c.quem, c.como].filter(Boolean).join(' · '), ic: 'coracao' }, 'c');
+      if (c.situacao === 'recebido' && String(c.recebidoEm || '').slice(0, 7) === `${Math.floor(m.viv / 100)}-${dois(m.viv % 100)}`) entrou[j].push({ n: 'Reembolso: ' + c.desc, v: c.valorRecebido || c.valor, m: 'consulta', ic: 'coracao' });
+    });
+    // a fatura de verdade do cartão principal veio diferente do que foi lançado
+    const f = serie.find(s => s.yyyymm === m.ym), dif = f && f.real != null ? f.real - f.prevista : 0;
+    if (Math.abs(dif) >= 0.01) poe('Compras', 'Diferença da fatura', j, { n: `Fatura real ${nbr(f.real)}, lançado ${nbr(f.prevista)}`, v: dif, m: _cfg.cartoes[0].nome, ic: 'info' }, 'c');
+  });
+  const soma = a => a.reduce((s, x) => s + x.v, 0);
+  const secoes = Object.values(sec).map(s => {
+    const l = Object.values(s.l).map(q => Object.assign(q, { v: q.i.map(soma) })).sort((a, b) => b.v.reduce((x, y) => x + y, 0) - a.v.reduce((x, y) => x + y, 0));
+    return { g: s.g, tipo: s.tipo, l, i: meses.map((m, j) => l.reduce((a, q) => a.concat(q.i[j]), [])) };
+  }).sort((a, b) => a.tipo < b.tipo ? -1 : a.tipo > b.tipo ? 1 : soma(b.i.flat()) - soma(a.i.flat()));
+  return { meses, secoes, entrou, vr, soma };
+}
+function pintarHist() {
+  const host = document.getElementById('hsConteudo');
+  if (!host) return;
+  const cab = `<header class="pch"><div><button type="button" class="btn-ic hs-cel" aria-label="Voltar" onclick="ir('casa')">${ic('voltar', 18)}</button><div><h1>Histórico</h1>
+      <div class="pch-s">tudo numa tela · mais âmbar = mês mais caro daquela conta</div></div></div>
+      <div class="pch-d"><div class="mseg" role="group" aria-label="Meses">${[[false, 'Até agora'], [true, 'Com os próximos']].map(([v, t]) =>
+        `<button type="button" class="${v === _hsFut ? 'on' : ''}" aria-pressed="${v === _hsFut}" onclick="hsFut(${v})">${t}</button>`).join('')}</div></div></header>`;
+  if (!_dados.lancs || !_dados.base) { host.innerHTML = cab + '<div class="esq" style="height:420px"></div>'; return; }
+  const D = hsDados(), M = D.meses, antes = document.getElementById('hsRola');
+  const pos = antes && !antes.dataset.novo ? [antes.scrollLeft, antes.scrollTop] : null;
+  _hsCel = {}; _hsMed = {};
+  let nk = 0;
+  const linha = (cls, nome, itens, cor, some) => {
+    const v = itens.map(D.soma), k = 'h' + nk++, fech = v.filter((x, j) => !M[j].aberto && !M[j].fut && x);
+    _hsCel[k] = { nome, itens }; _hsMed[k] = fech.length > 1 ? { v: fech.reduce((a, b) => a + b, 0) / fech.length, n: fech.length } : null;
+    // a cor compara os meses que têm valor; "·" não conta. Nas compras, os meses só com parcelas ficam de fora
+    const conta = v.map((x, j) => itens[j].length && !(cor === 'c' && M[j].parcial)), vs = v.filter((x, j) => conta[j]), mx = Math.max(...vs), mn = Math.min(...vs);
+    return `<tr class="${cls}"><td title="${escA(nome)}">${esc(nome)}</td>${v.map((x, j) => {
+      const f = M[j].fut ? 'fut' : '';
+      if (!itens[j].length || (some && some(M[j]))) return `<td class="vz ${f}">·</td>`;
+      const bg = cor && conta[j] && mx - mn > 1 ? ` style="background:color-mix(in srgb,var(--acc) ${Math.round((x - mn) / (mx - mn) * 34)}%,transparent)"` : '';
+      return `<td class="${f}"${bg}><button type="button" aria-label="${escA(`${nome}, ${rotMes(M[j].viv)}: ${nbr(x)}`)}" onclick="cmAbrir({hist:'${k}',j:${j},rot:'${rotMes(M[j].viv)}'})">${nbr(x)}</button></td>`;
+    }).join('')}</tr>`;
+  };
+  const corpo = D.secoes.map(s => linha('g', s.g, s.i) + s.l.map(q => linha('', q.n, q.i, q.n === 'Diferença da fatura' ? '' : s.tipo)).join('')).join('');
+  const tudo = M.map((m, j) => D.secoes.reduce((a, s) => a.concat(s.i[j]), []));
+  const sobra = M.map((m, j) => D.soma(D.entrou[j]) - D.soma(tudo[j]));
+  const pe = linha('t t1', 'Total do mês', tudo) + (D.entrou.some(a => a.length) ? linha('t', 'Entrou', D.entrou) +
+    `<tr class="t"><td>Entrou menos gastos</td>${sobra.map((v, j) => M[j].aberto || M[j].fut || M[j].parcial ? `<td class="vz ${M[j].fut ? 'fut' : ''}">·</td>` : `<td style="padding:0 12px;color:var(--${v < 0 ? 'danger' : 'ok'})">${nbr(v)}</td>`).join('')}</tr>` : '')
+    + (D.vr.some(a => a.length) ? linha('', 'VR (fora da conta)', D.vr) : '');
+  host.innerHTML = cab + `<div class="hs" id="hsRola" tabindex="0" role="region" aria-label="Histórico por conta e mês"><table class="ht"><thead><tr><th>Conta</th>${M.map(m =>
+      `<th class="${m.aberto ? 'on' : ''}"><button type="button" title="Abrir este mês" onclick="_mes=${m.ym};ir('painel')">${esc(rotMes(m.viv))}${m.aberto ? '<small>em aberto</small>' : m.fut ? '<small>já previsto</small>' : m.parcial ? '<small>só parcelas</small>' : ''}</button></th>`).join('')}</tr></thead><tbody>${corpo}${pe}</tbody></table></div>
+    <div class="hs-leg">Toque num valor para ver o que soma ele, ou no mês para abrir o mês.${M.some(m => m.parcial) ? ' “Só parcelas”: antes de set/26 as compras à vista não eram lançadas, então esses meses ficam fora da cor das compras.' : ''}</div>`;
+  const h = document.getElementById('hsRola');
+  h.scrollLeft = pos ? pos[0] : _hsFut ? Math.max(0, h.querySelector('th.on').offsetLeft - h.clientWidth / 2) : h.scrollWidth;
+  if (pos) h.scrollTop = pos[1];
+}
+/** O que soma o valor tocado, na mesma folha das compras */
+function hsItens(host, fechar) {
+  const c = _hsCel[_cm.hist];
+  if (!c || !c.itens[_cm.j]) return cmFechar();
+  const l = c.itens[_cm.j].slice().sort((a, b) => b.v - a.v), tot = l.reduce((s, x) => s + x.v, 0), med = _hsMed[_cm.hist];
+  host.innerHTML = `<div class="cm-top"><div class="cm-h"><div style="flex:1;min-width:0"><div class="cm-tit" id="cmTit">${esc(c.nome)} · ${esc(_cm.rot)}</div>
+      <div class="cm-tot">${brl(tot)}</div><div class="cm-sub">${l.length} ${l.length === 1 ? 'item' : 'itens'}${med ? ` · média de ${med.n} meses: ${brl(med.v)}` : ''}</div></div>${fechar}</div></div>
+    ${l.map(x => `<div class="ult-i"><span class="ult-ic">${ic(x.ic, 18)}</span><div style="flex:1;min-width:0"><div class="ult-d">${esc(x.n)}</div><div class="ult-m">${esc(x.m)}</div></div>
+      <div><div class="ult-v">${nbr(x.v)}</div>${x.p ? `<div class="ult-p">${x.p}</div>` : ''}</div></div>`).join('')}`;
 }
 
 /* ══ "Para onde foi" com o VR: barra dupla (âmbar = crédito, azul = VR)
@@ -6229,4 +6365,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.03 -------- -->
+<!-- -------- index.html V08.04 -------- -->
