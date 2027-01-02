@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.06 -------- -->
+<!-- -------- index.html V08.07 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1713,7 +1713,7 @@ body:not(.pc) .ht th:first-child, body:not(.pc) .ht td:first-child { min-width:1
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v70';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v71';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3379,8 +3379,9 @@ function plFechamento(M) {
   const R = M.fechados[_plFech], outros = M.fechados.filter(r => r !== R);
   const base = f => plMed(outros.map(f)), F = (_dados.fluxo || {})[R.viv], cx = F ? fxCalc(F) : null;
   const fatPaga = (_dados.fluxo || {})[R.ym];
-  const fatV = fatPaga ? -fatPaga.movs.filter(m => m.origem === 'fatura').reduce((a, m) => a + m.valor, 0) : 0;
-  const fatReal = fatPaga && fatPaga.movs.some(m => m.origem === 'fatura' && m.real);
+  // as faturas de R.ym, mesmo se alguma foi paga em outro mês (m.fat = de que mês a fatura é)
+  const fatMs = Object.values(_dados.fluxo || {}).flatMap(f => f.movs.filter(m => m.origem === 'fatura' && (m.fat || f.yyyymm) === R.ym));
+  const fatV = -fatMs.reduce((a, m) => a + m.valor, 0), fatReal = fatMs.some(m => m.real);
   const nav = `<div class="mseg"><button type="button" aria-label="Ciclo anterior" onclick="_plFech++;pintarPlano()"${_plFech >= M.fechados.length - 1 ? ' disabled' : ''}>‹</button>
     <button type="button" class="on" style="min-width:150px">Ciclo de ${esc(rotMes(R.viv))}</button><button type="button" aria-label="Próximo ciclo" onclick="_plFech--;pintarPlano()"${_plFech <= 0 ? ' disabled' : ''}>›</button></div>`;
   const nomes = new Set(); M.fechados.forEach(r => Object.keys(r.grupos).forEach(g => nomes.add(g)));
@@ -3964,9 +3965,9 @@ function fecharComCuidado(sujo, salvar, fechar) {
   pergunta('Salvar as alterações?', 'Você mudou alguma coisa e ainda não salvou.', 'Salvar', false, true)
     .then(r => { if (r === 'descartar') fechar(); else if (r) salvar(); });
 }
-const VERSAO_PROJETO = 'V08.06';
+const VERSAO_PROJETO = 'V08.07';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v64']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v66']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -5293,9 +5294,12 @@ function pnListaHtml(partes, cartoes, ym) {
   const tipos = (t, ms, mm) => {
     const com = PN_GRUPOS.map(g => [g[0], ms.filter(m => PN_GRUPOS.find(q => q[1](m)) === g)]).filter(g => g[1].length);
     return com.map(([nome, l]) => {
-      const fat = l[0].origem === 'fatura', cs = fat && _dados.lancs ? l.map(m => (cartoes || []).find(c => c.nome === m.como)) : [];
+      const fat = l[0].origem === 'fatura', cs = fat && _dados.lancs ? l.map(m => {
+        const de = m.fat || ym, D = de === ym ? null : _dados.painel[de] || _dados.inicio[de], c = ((de === ym ? cartoes : D && D.cartoes) || []).find(x => x.nome === m.como);
+        return c && { c, de };
+      }) : [];
       const its = cs.length && cs.every(Boolean)
-        ? cs.reduce((a, c) => a.concat(pnFatItens(c, ym).map(x => cs.length > 1 && !x.fim ? Object.assign(x, { tag: [x.tag, c.nome].filter(Boolean).join(' · ') }) : x)), []).sort((a, b) => a.o < b.o ? -1 : a.o > b.o ? 1 : 0)
+        ? cs.reduce((a, { c, de }) => a.concat(pnFatItens(c, de).map(x => cs.length > 1 && !x.fim ? Object.assign(x, { tag: [x.tag, c.nome].filter(Boolean).join(' · ') }) : x)), []).sort((a, b) => a.o < b.o ? -1 : a.o > b.o ? 1 : 0)
         : l.map(m => item(m, mm));
       return abre(t + '|' + nome, com.length === 1, nome, fat ? l.map(m => m.como).join(' + ') : itens(l.length), soma(l.map(m => item(m, mm))), porGrupo(t + '|' + nome, its));
     }).join('');
@@ -5340,7 +5344,7 @@ function pnMeses(d) {
 
   // as faturas do mês vivido: já paga, a pagar, ou ainda aberta (ainda dá para comprar nela)
   const fats = (n.cartoes || []).filter(c => (c.real ? c.real.total : c.prevista) > 0).map(c => {
-    const v = c.real ? c.real.total : c.prevista, paga = Number(c.venc.slice(0, 2)) <= n.corte;
+    const v = c.real ? c.real.total : c.prevista, cc = _cfg.cartoes.find(x => x.nome === c.nome), paga = cc ? isoDe(vencDe(cal, cc)) <= hojeISO() : Number(c.venc.slice(0, 2)) <= n.corte;
     const st = paga ? 'paga' : c.fechaDias >= 0 ? `ainda aberta · ${textoFecha(c.fechaDias, c.fechaData)}` : `fechada · a pagar`;
     return `<span class="pn-fat${paga ? ' ok' : c.fechaDias >= 0 ? ' ab' : ''}"><b>${esc(c.nome)}</b> vence ${esc(c.venc)} · <span class="num">${nbr(v)}</span> · ${esc(st)}</span>`;
   }).join('');
@@ -6390,4 +6394,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.06 -------- -->
+<!-- -------- index.html V08.07 -------- -->
