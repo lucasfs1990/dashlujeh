@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.04 -------- -->
+<!-- -------- index.html V08.05 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1365,10 +1365,14 @@ button.pessoa { font-family:var(--f-tx); color:var(--txt) }
 .ht tr.g td { background:var(--s2); color:var(--acc-tx); font-weight:800 } .ht tr.g .vz, .ht tr.t .vz { color:var(--mut2) }
 .ht tr.t td { background:var(--s2); font-weight:800 } .ht tr.t1 td { border-top:2px solid var(--acc) } .ht tr:last-child td { border-bottom:0 }
 .ht .fut { opacity:.7 }
+.ht tr.g td:first-child { padding:0 } .ht tr.g .hs-g { display:flex; align-items:center; gap:6px; text-align:left; padding:0 12px 0 8px }
+.hs-g span { overflow:hidden; text-overflow:ellipsis } .hs-g svg { flex:none; transition:transform .15s } .hs-g[aria-expanded=false] svg { transform:rotate(-90deg) }
+.hs-bt { height:44px; padding:0 14px; border:1px solid var(--vidro-bd); border-radius:12px; background:var(--vidro); color:var(--mut); font-weight:700; font-size:13px } .hs-bt.on { background:var(--acc); color:var(--acc-on) }
 .hs-leg { font-size:13px; color:var(--mut) }
 .hs-cel { display:none } body:not(.pc) .hs-cel { display:flex }
 body:not(.pc) #t-hist .pcw { padding:16px 0 0; gap:12px } body:not(.pc) #t-hist .pch, body:not(.pc) #t-hist .hs-leg { padding:0 20px } body:not(.pc) #t-hist .pch > div:first-child { display:flex; gap:12px; align-items:center }
-body:not(.pc) .hs { max-height:calc(100vh - 290px); border-radius:0; border-left:0; border-right:0 }
+body:not(.pc) #t-hist .pch-d { width:100%; gap:8px } body:not(.pc) #t-hist .mseg { order:-1; flex:1 0 100% } body:not(.pc) #t-hist .mseg button, body:not(.pc) .hs-bt { flex:1 }
+body:not(.pc) .hs { max-height:calc(100vh - 330px); border-radius:0; border-left:0; border-right:0 }
 body:not(.pc) .ht th:first-child, body:not(.pc) .ht td:first-child { min-width:132px; max-width:132px; white-space:normal; line-height:1.15 } body:not(.pc) .ht button, body:not(.pc) .ht .vz { padding-left:9px; padding-right:9px }
 </style>
 </head>
@@ -1706,7 +1710,7 @@ body:not(.pc) .ht th:first-child, body:not(.pc) .ht td:first-child { min-width:1
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v68';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v69';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3957,9 +3961,9 @@ function fecharComCuidado(sujo, salvar, fechar) {
   pergunta('Salvar as alterações?', 'Você mudou alguma coisa e ainda não salvou.', 'Salvar', false, true)
     .then(r => { if (r === 'descartar') fechar(); else if (r) salvar(); });
 }
-const VERSAO_PROJETO = 'V08.04';
+const VERSAO_PROJETO = 'V08.05';
 function versoesArquivos() {
-  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v63']];
+  return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v64']];
 }
 function abrirVersoes() {
   const d = document.getElementById('dlgVer');
@@ -4867,7 +4871,9 @@ function fcIconeEscolher(item, nome) {
    ao servidor: junta os LANÇAMENTOS, a BASE e as consultas que o app já
    tem. A coluna é o mês vivido, como no Painel: as contas fixas do mês e
    as compras do ciclo do cartão que fecha nele. */
-let _hsFut = false, _hsCel = {}, _hsMed = {};
+// abre com o mês em aberto e os 3 anteriores; os grupos recolhidos ficam guardados no aparelho
+let _hsPas = 3, _hsFut = false, _hsCel = {}, _hsMed = {}, _hsGrupos = [], _hsFec = new Set();
+try { _hsFec = new Set(JSON.parse(LS.get('jl_hs_fec', '[]'))); } catch (e) {}
 function carregarHist(forcar) {
   const volta = k => x => { _dados[k] = x; dadosGravar(); if (_tela === 'hist') pintarHist(); };
   const falha = err => { if (_tela === 'hist') showToast((err && err.message) || 'Não consegui carregar o histórico', 'err'); };
@@ -4877,19 +4883,24 @@ function carregarHist(forcar) {
   }
   pintarHist();
 }
-function hsFut(v) { _hsFut = v; const h = document.getElementById('hsRola'); if (h) h.dataset.novo = '1'; pintarHist(); }
-/** {meses, secoes, entrou, vr}: cada linha guarda, por mês, os itens que somam o valor */
+function hsVer(pas, fut) { _hsPas = pas; _hsFut = fut; const h = document.getElementById('hsRola'); if (h) h.dataset.novo = '1'; pintarHist(); }
+function hsPintarFoco(id) { LS.set('jl_hs_fec', JSON.stringify([..._hsFec])); pintarHist(); const b = document.getElementById(id); if (b) b.focus({ preventScroll: true }); }
+function hsGrupo(i) { const k = _hsGrupos[i]; if (!_hsFec.delete(k)) _hsFec.add(k); hsPintarFoco('hsG' + i); }
+function hsTodos(recolher) { _hsGrupos.forEach(k => recolher ? _hsFec.add(k) : _hsFec.delete(k)); hsPintarFoco('hsTodos'); }
+/** {meses, secoes, entrou, vr, passados}: cada linha guarda, por mês, os itens que somam o valor */
 function hsDados() {
   const B = _dados.base.regras;
   const aberto = mesInicial(), usados = B.filter(r => r.tipo === 'Saída').map(r => r.desde), L = lancsComFila();
   // começa no primeiro mês com contas fixas; sem a BASE, na primeira compra
   const ini = usados.length ? Math.min(...usados) : Math.min(...L.map(x => vividoDe(ymMais(200012, x.ci - idxDe(200012)))), vividoDe(aberto));
   const meses = [];
-  for (let ym = ymMais(aberto, -24), fim = ymMais(aberto, _hsFut ? 6 : 0); ym <= fim; ym = ymMais(ym, 1))
+  let passados = 0;   // quantos meses fechados existem, mostrados ou não
+  for (let p = 1; p <= 24; p++) if (vividoDe(ymMais(aberto, -p)) >= ini) passados = p;
+  for (let ym = ymMais(aberto, -Math.min(_hsPas, 24)), fim = ymMais(aberto, _hsFut ? 6 : 0); ym <= fim; ym = ymMais(ym, 1))
     if (vividoDe(ym) >= ini) meses.push({ ym, viv: vividoDe(ym), aberto: ym === aberto, fut: ym > aberto, parcial: isoDe(fechamentoDe(ym, _cfg.cartoes[0])) < EST_DE });
   const sec = {}, entrou = [], vr = [];
   const poe = (g, n, j, it, tipo) => {
-    const kg = tipo + semAc(g).toLowerCase(), s = sec[kg] = sec[kg] || { g, tipo, l: {} }, kl = semAc(n).trim().toLowerCase();
+    const kg = tipo + semAc(g).toLowerCase(), s = sec[kg] = sec[kg] || { k: kg, g, tipo, l: {} }, kl = semAc(n).trim().toLowerCase();
     const q = s.l[kl] = s.l[kl] || { n: String(n).trim(), i: meses.map(() => []) };
     q.i[j].push(it);
   };
@@ -4919,35 +4930,41 @@ function hsDados() {
   const soma = a => a.reduce((s, x) => s + x.v, 0);
   const secoes = Object.values(sec).map(s => {
     const l = Object.values(s.l).map(q => Object.assign(q, { v: q.i.map(soma) })).sort((a, b) => b.v.reduce((x, y) => x + y, 0) - a.v.reduce((x, y) => x + y, 0));
-    return { g: s.g, tipo: s.tipo, l, i: meses.map((m, j) => l.reduce((a, q) => a.concat(q.i[j]), [])) };
+    return { k: s.k, g: s.g, tipo: s.tipo, l, i: meses.map((m, j) => l.reduce((a, q) => a.concat(q.i[j]), [])) };
   }).sort((a, b) => a.tipo < b.tipo ? -1 : a.tipo > b.tipo ? 1 : soma(b.i.flat()) - soma(a.i.flat()));
-  return { meses, secoes, entrou, vr, soma };
+  return { meses, secoes, entrou, vr, soma, passados };
 }
 function pintarHist() {
   const host = document.getElementById('hsConteudo');
   if (!host) return;
+  const pronto = _dados.lancs && _dados.base, D = pronto && hsDados();
+  _hsGrupos = pronto ? D.secoes.map(s => s.k) : [];
+  const algum = _hsGrupos.some(k => !_hsFec.has(k));
+  const vistas = pronto ? [[3, '3 meses'], [6, '6 meses'], [99, 'Todos']].filter(([n]) => n === 3 || D.passados > (n === 6 ? 3 : 6)) : [];
   const cab = `<header class="pch"><div><button type="button" class="btn-ic hs-cel" aria-label="Voltar" onclick="ir('casa')">${ic('voltar', 18)}</button><div><h1>Histórico</h1>
-      <div class="pch-s">tudo numa tela · mais âmbar = mês mais caro daquela conta</div></div></div>
-      <div class="pch-d"><div class="mseg" role="group" aria-label="Meses">${[[false, 'Até agora'], [true, 'Com os próximos']].map(([v, t]) =>
-        `<button type="button" class="${v === _hsFut ? 'on' : ''}" aria-pressed="${v === _hsFut}" onclick="hsFut(${v})">${t}</button>`).join('')}</div></div></header>`;
-  if (!_dados.lancs || !_dados.base) { host.innerHTML = cab + '<div class="esq" style="height:420px"></div>'; return; }
-  const D = hsDados(), M = D.meses, antes = document.getElementById('hsRola');
+      <div class="pch-s">tudo numa tela · mais âmbar = mês mais caro da conta</div></div></div>
+      <div class="pch-d">${!pronto ? '' : `${_hsGrupos.length ? `<button type="button" class="hs-bt" id="hsTodos" onclick="hsTodos(${algum})">${algum ? 'Recolher todos' : 'Expandir todos'}</button>` : ''}
+        ${vistas.length > 1 ? `<div class="mseg" role="group" aria-label="Meses para trás">${vistas.map(([n, t]) =>
+        `<button type="button" class="${n === _hsPas ? 'on' : ''}" aria-pressed="${n === _hsPas}" onclick="hsVer(${n},_hsFut)">${t}</button>`).join('')}</div>` : ''}
+        <button type="button" class="hs-bt ${_hsFut ? 'on' : ''}" aria-pressed="${_hsFut}" onclick="hsVer(_hsPas,${!_hsFut})">Próximos meses</button>`}</div></header>`;
+  if (!pronto) { host.innerHTML = cab + '<div class="esq" style="height:420px"></div>'; return; }
+  const M = D.meses, antes = document.getElementById('hsRola');
   const pos = antes && !antes.dataset.novo ? [antes.scrollLeft, antes.scrollTop] : null;
   _hsCel = {}; _hsMed = {};
   let nk = 0;
-  const linha = (cls, nome, itens, cor, some) => {
+  const linha = (cls, nome, itens, cor, cabeca) => {
     const v = itens.map(D.soma), k = 'h' + nk++, fech = v.filter((x, j) => !M[j].aberto && !M[j].fut && x);
     _hsCel[k] = { nome, itens }; _hsMed[k] = fech.length > 1 ? { v: fech.reduce((a, b) => a + b, 0) / fech.length, n: fech.length } : null;
     // a cor compara os meses que têm valor; "·" não conta. Nas compras, os meses só com parcelas ficam de fora
     const conta = v.map((x, j) => itens[j].length && !(cor === 'c' && M[j].parcial)), vs = v.filter((x, j) => conta[j]), mx = Math.max(...vs), mn = Math.min(...vs);
-    return `<tr class="${cls}"><td title="${escA(nome)}">${esc(nome)}</td>${v.map((x, j) => {
+    return `<tr class="${cls}"><td title="${escA(nome)}">${cabeca || esc(nome)}</td>${v.map((x, j) => {
       const f = M[j].fut ? 'fut' : '';
-      if (!itens[j].length || (some && some(M[j]))) return `<td class="vz ${f}">·</td>`;
+      if (!itens[j].length) return `<td class="vz ${f}">·</td>`;
       const bg = cor && conta[j] && mx - mn > 1 ? ` style="background:color-mix(in srgb,var(--acc) ${Math.round((x - mn) / (mx - mn) * 34)}%,transparent)"` : '';
       return `<td class="${f}"${bg}><button type="button" aria-label="${escA(`${nome}, ${rotMes(M[j].viv)}: ${nbr(x)}`)}" onclick="cmAbrir({hist:'${k}',j:${j},rot:'${rotMes(M[j].viv)}'})">${nbr(x)}</button></td>`;
     }).join('')}</tr>`;
   };
-  const corpo = D.secoes.map(s => linha('g', s.g, s.i) + s.l.map(q => linha('', q.n, q.i, q.n === 'Diferença da fatura' ? '' : s.tipo)).join('')).join('');
+  const corpo = D.secoes.map((s, i) => linha('g', s.g, s.i, '', `<button type="button" class="hs-g" id="hsG${i}" aria-expanded="${!_hsFec.has(s.k)}" onclick="hsGrupo(${i})">${ic('chevD', 14)}<span>${esc(s.g)}</span></button>`) + (_hsFec.has(s.k) ? [] : s.l).map(q => linha('', q.n, q.i, q.n === 'Diferença da fatura' ? '' : s.tipo)).join('')).join('');
   const tudo = M.map((m, j) => D.secoes.reduce((a, s) => a.concat(s.i[j]), []));
   const sobra = M.map((m, j) => D.soma(D.entrou[j]) - D.soma(tudo[j]));
   const pe = linha('t t1', 'Total do mês', tudo) + (D.entrou.some(a => a.length) ? linha('t', 'Entrou', D.entrou) +
@@ -4955,7 +4972,7 @@ function pintarHist() {
     + (D.vr.some(a => a.length) ? linha('', 'VR (fora da conta)', D.vr) : '');
   host.innerHTML = cab + `<div class="hs" id="hsRola" tabindex="0" role="region" aria-label="Histórico por conta e mês"><table class="ht"><thead><tr><th>Conta</th>${M.map(m =>
       `<th class="${m.aberto ? 'on' : ''}"><button type="button" title="Abrir este mês" onclick="_mes=${m.ym};ir('painel')">${esc(rotMes(m.viv))}${m.aberto ? '<small>em aberto</small>' : m.fut ? '<small>já previsto</small>' : m.parcial ? '<small>só parcelas</small>' : ''}</button></th>`).join('')}</tr></thead><tbody>${corpo}${pe}</tbody></table></div>
-    <div class="hs-leg">Toque num valor para ver o que soma ele, ou no mês para abrir o mês.${M.some(m => m.parcial) ? ' “Só parcelas”: antes de set/26 as compras à vista não eram lançadas, então esses meses ficam fora da cor das compras.' : ''}</div>`;
+    <div class="hs-leg">Toque no grupo para abrir ou recolher, num valor para ver o que soma ele, ou no mês para abrir o mês.${M.some(m => m.parcial) ? ' “Só parcelas”: antes de set/26 as compras à vista não eram lançadas, então esses meses ficam fora da cor das compras.' : ''}</div>`;
   const h = document.getElementById('hsRola');
   h.scrollLeft = pos ? pos[0] : _hsFut ? Math.max(0, h.querySelector('th.on').offsetLeft - h.clientWidth / 2) : h.scrollWidth;
   if (pos) h.scrollTop = pos[1];
@@ -6365,4 +6382,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.04 -------- -->
+<!-- -------- index.html V08.05 -------- -->
