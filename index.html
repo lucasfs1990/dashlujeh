@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- -------- index.html V08.05 -------- -->
+<!-- -------- index.html V08.06 -------- -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
@@ -1224,13 +1224,16 @@ body.pc .cs-nova { flex:0 0 380px; position:sticky; top:16px }
 .fx-tx.forte { fill:var(--txt); font-weight:600 }
 .fx-mes { fill:var(--mut); font:800 11.5px var(--f-tx); letter-spacing:.08em; text-transform:uppercase }
 .fx-fora { fill:var(--s1); opacity:.62 }
-/* painel do dia, fixo acima do gráfico: altura fixa para o gráfico não pular */
-.fx-tip { display:flex; align-items:center; gap:24px; height:84px; margin-top:12px; padding:10px 16px; border-radius:12px; background:var(--s2); border:1px solid var(--bd); font-size:12px; overflow:hidden }
-.fx-tip-d { flex:0 0 190px }
+/* painel do dia, acima do gráfico: tudo o que sai e tudo o que entra, com os totais das barras.
+   A altura (--fx-n linhas) é a do dia mais cheio do gráfico, para ele não pular ao passar o mouse */
+.fx-tip { display:flex; align-items:flex-start; gap:28px; min-height:calc(var(--fx-n,3) * 19px + 52px); margin-top:12px; padding:12px 16px; border-radius:12px; background:var(--s2); border:1px solid var(--bd); font-size:12px }
+.fx-tip-d { flex:0 0 180px }
 .fx-tip-d small { display:block; font-size:12.5px; font-weight:700; color:var(--mut) }
 .fx-tip-d b { display:block; font-family:var(--f-num); font-size:21px; font-weight:600; margin-top:2px }
-.fx-tip-l { flex:1; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,auto); grid-auto-flow:column; gap:2px 28px }
-.fx-tip .fx-tl { display:flex; justify-content:space-between; gap:10px; color:var(--mut); min-width:0 }
+.fx-tip-c { flex:1 1 0; min-width:0 } .fx-tip-c.sai { flex-grow:2.1 }
+.fx-tip-h { display:flex; justify-content:space-between; gap:10px; height:22px; margin-bottom:4px; border-bottom:1px solid var(--bd); font-weight:800; color:var(--txt) }
+.fx-tip-l { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0 28px }
+.fx-tip .fx-tl { display:flex; justify-content:space-between; gap:10px; height:19px; line-height:19px; color:var(--mut); min-width:0 }
 .fx-tl > span:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .fx-res { font-size:14px; line-height:1.55 }
 .fx-envs { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; align-items:start }
@@ -1710,7 +1713,7 @@ body:not(.pc) .ht th:first-child, body:not(.pc) .ht td:first-child { min-width:1
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSAO_INDEX = 'v69';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
+const VERSAO_INDEX = 'v70';   // contagem interna deste arquivo; a do projeto é a VERSAO_PROJETO (linha do topo)
 
 /* Clique "fora" da janela só fecha se o botão foi APERTADO fora também.
    Sem isso, selecionar texto dentro da janela e soltar o mouse fora dela
@@ -3961,7 +3964,7 @@ function fecharComCuidado(sujo, salvar, fechar) {
   pergunta('Salvar as alterações?', 'Você mudou alguma coisa e ainda não salvou.', 'Salvar', false, true)
     .then(r => { if (r === 'descartar') fechar(); else if (r) salvar(); });
 }
-const VERSAO_PROJETO = 'V08.05';
+const VERSAO_PROJETO = 'V08.06';
 function versoesArquivos() {
   return [['code.gs', (_cfg && _cfg.versao) || '(antigo)'], ['Api.gs', 'v10'], ['sw.js', 'v64']];
 }
@@ -4518,7 +4521,7 @@ function fxGrafico(d, c) {
     temFaixa ? lg('f', 'se todo ciclo sair como o mais barato (em cima) ou como o mais caro (embaixo)') : '', lg('e', 'entra no dia'), lg('s', 'sai no dia'), temPrev ? lg('s p', 'compras previstas, na fatura') : ''].join('');
   return `<section class="cx"><div class="cx-h"><h2>Saldo ao longo de ${esc(d.mesNome)}</h2>
       ${_fxMod ? `<div class="mseg"><button type="button" class="${_fxPrev ? 'on' : ''}" aria-pressed="${_fxPrev}" onclick="fxVerPrev(true)">Com o previsto</button><button type="button" class="${_fxPrev ? '' : 'on'}" aria-pressed="${!_fxPrev}" onclick="fxVerPrev(false)">Só o lançado</button></div>` : ''}</div>
-    <div class="fx-tip" id="fxTip" aria-live="polite">${fxDiaHtml(repouso)}</div>
+    <div class="fx-tip" id="fxTip" aria-live="polite" style="--fx-n:${Math.max(3, ...L.map(x => { const e = x.movs.filter(m => m.tipo === 'entrada').length; return Math.max(e, Math.ceil((x.movs.length - e) / 2)); }))}">${fxDiaHtml(repouso)}</div>
     <div class="fx-graf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo das contas dia a dia, com o que entra e sai em cada dia" onpointermove="fxGrafMove(event)" onpointerleave="fxGrafSai()">
       <defs><clipPath id="fxAb"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath><clipPath id="fxAc"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath>
         <clipPath id="fxJa"><rect x="0" y="0" width="${corta}" height="${H}"/></clipPath><clipPath id="fxVem"><rect x="${corta}" y="0" width="${W}" height="${H}"/></clipPath></defs>
@@ -4532,13 +4535,18 @@ function fxGrafico(d, c) {
       <circle id="fxPt" r="5" fill="var(--acc)" stroke="var(--s1)" stroke-width="3" cx="${PL + (repouso + 0.5) * CW}" cy="${_fxG.ys[repouso]}"/>
     </svg></div><div class="fx-leg">${leg}</div></section>`;
 }
-/** O conteúdo do painel do dia: data, saldo e os movimentos (cabem 9) */
+/** O conteúdo do painel do dia: data, saldo e a lista inteira do que sai e do que entra (o maior primeiro);
+    os totais são os mesmos das barras */
 function fxDiaHtml(i) {
-  const g = _fxG, x = g.L[i], dt = new Date(Math.floor(x.ym / 100), x.ym % 100 - 1, x.d), n = x.movs.length;
-  const movs = x.movs.slice(0, n > 9 ? 8 : 9).map(m => `<div class="fx-tl"><span title="${escA(m.desc)}">${esc(m.desc)}</span><span class="nm${m.valor > 0 ? ' fx-pos' : ' fx-neg-t'}">${m.valor > 0 ? '+' : '−'}${nbr(Math.abs(m.valor))}</span></div>`).join('')
-    + (n > 9 ? `<div class="fx-tl"><span>+ ${n - 8} movimentos</span></div>` : '');
-  return `<div class="fx-tip-d"><small>${i === g.hoje ? 'hoje · ' : ''}${SEM_LONGO[dt.getDay()]}, ${x.d}/${x.ym % 100}</small><b class="${x.saldo < 0 ? 'fx-neg-t' : ''}">${brl(x.saldo)}</b>${x.hi - x.lo > 0.5 ? `<small>entre ${nbr(x.lo)} e ${nbr(x.hi)}</small>` : ''}</div>
-    <div class="fx-tip-l">${movs || '<div class="fx-tl"><span>sem movimento neste dia</span></div>'}</div>`;
+  const g = _fxG, x = g.L[i], dt = new Date(Math.floor(x.ym / 100), x.ym % 100 - 1, x.d);
+  const bloco = (tipo, nome, total, cols) => {
+    const ms = x.movs.filter(m => m.tipo === tipo).sort((a, b) => Math.abs(b.valor) - Math.abs(a.valor)), ent = tipo === 'entrada';
+    const sinal = v => (v < 0 ? '−' : '+') + nbr(Math.abs(v)), cor = ent ? 'fx-pos' : 'fx-neg-t';
+    return `<div class="fx-tip-c ${ent ? 'ent' : 'sai'}"><div class="fx-tip-h"><span>${nome}</span>${ms.length ? `<span class="nm ${cor}">${sinal(ent ? total : -total)}</span>` : ''}</div>
+      <div class="fx-tip-l" style="grid-template-rows:repeat(${Math.max(1, Math.ceil(ms.length / cols))},19px)">${ms.map(m => `<div class="fx-tl"><span title="${escA(m.desc)}">${esc(m.desc)}</span><span class="nm ${m.valor > 0 ? 'fx-pos' : 'fx-neg-t'}">${sinal(m.valor)}</span></div>`).join('') || '<div class="fx-tl"><span>nada neste dia</span></div>'}</div></div>`;
+  };
+  return `<div class="fx-tip-d"><small>${i === g.hoje ? 'hoje · ' : ''}${SEM_LONGO[dt.getDay()]}, ${x.d}/${x.ym % 100}</small><b class="${x.saldo < 0 ? 'fx-neg-t' : ''}">${brl(x.saldo)}</b><small>saldo no fim do dia</small>${x.hi - x.lo > 0.5 ? `<small>entre ${nbr(x.lo)} e ${nbr(x.hi)}</small>` : ''}</div>
+    ${bloco('saida', 'Sai no dia', x.sai, 2)}${bloco('entrada', 'Entra no dia', x.ent, 1)}`;
 }
 /** Leva a bolinha ao dia i e atualiza o painel */
 function fxMarca(i) {
@@ -6382,4 +6390,4 @@ function pedirLogin() {
 </script>
 </body>
 </html>
-<!-- -------- index.html V08.05 -------- -->
+<!-- -------- index.html V08.06 -------- -->
